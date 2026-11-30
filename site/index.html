@@ -50,7 +50,7 @@
         <p>A deployment describes the image to run, the processes to start and the resources the container can use. <a class="text-link" href="operate.html">Manage deployments →</a></p>
       </div>
       <div class="resource-grid">
-        <article><img src="assets/icons/container.svg" alt=""><h3>Run an application</h3><p>Declare its services and check their readiness. Read logs or open a configured container console from the dashboard.</p></article>
+        <article><img src="assets/icons/container.svg" alt=""><h3>Run an application</h3><p>Declare the services a container runs. For a redundant pair, update the standby first and require a readiness check before the primary follows. <a href="operate.html#roll-groups">Configure rolling updates.</a></p></article>
         <article><img src="assets/icons/network.svg" alt=""><h3>Connect it to your network</h3><p>Attach a container to a bridge or give it a physical interface. Configure addresses, routes and VLANs through the host API.</p></article>
         <article><img src="assets/icons/disk.svg" alt=""><h3>Keep data across updates</h3><p>Mount a persistent volume for application data. When an update replaces the container root, the data stays on the volume.</p></article>
         <article><img src="assets/icons/hardware.svg" alt=""><h3>Assign a physical device</h3><p>Grant a workload access to a supported device, such as a USB radio. Use a named mapping when the deployment needs to refer to the same hardware again.</p></article>

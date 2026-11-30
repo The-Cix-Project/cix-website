@@ -4,6 +4,8 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Reviewed Cix from `cf235cbf` through `7f4a4d30`. Updated the operator, API, service, hardware, build and first-use guides for site-owned deployment repositories, ordered image rolls, required readiness probes, certificate aliases, USB mode switching, kernel device support and complete package seeds.
+
 - Rewrote the product overview around installing and operating Cix OS. The technical guides describe workload behaviour and compatibility, with dated host runs available in Engineering notes.
 
 - Made the release 697 handover the lead product proof, linked its build failures and the two recorded DNS permission cases, and documented the measured USB radio firmware path.
