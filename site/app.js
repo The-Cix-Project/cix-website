@@ -100,3 +100,70 @@ document.addEventListener('pointerdown', (event) => {
 mobileNavigation.addEventListener('change', (event) => {
   if (!event.matches) closeNavigation();
 });
+
+const terminal = document.querySelector('[data-terminal]');
+if (terminal) {
+  const output = terminal.querySelector('.terminal-output');
+  const code = output.querySelector('code');
+  const lines = [...code.children];
+  const button = terminal.querySelector('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer;
+  let playback;
+
+  // Type the commands, then print their recorded answers as a terminal would.
+  function* session() {
+    while (true) {
+      code.replaceChildren(lines[0].cloneNode(true));
+      output.scrollTop = 0;
+      for (const source of lines.slice(1)) {
+        const line = source.cloneNode(false);
+        const prompt = source.querySelector('.prompt').cloneNode(true);
+        line.append(prompt);
+        code.append(line);
+        yield 550;
+        const text = source.querySelector('.prompt').nextSibling?.textContent.trimEnd() || '';
+        const typed = document.createTextNode('');
+        line.append(typed);
+        for (const character of text) {
+          typed.appendData(character);
+          yield 48;
+        }
+        const answer = source.querySelector('.dim');
+        if (answer) {
+          yield 250;
+          line.append('\n', answer.cloneNode(true));
+          yield 1800;
+        }
+      }
+      yield 5000;
+    }
+  }
+
+  function advance() {
+    const delay = playback.next().value;
+    output.scrollTop = output.scrollHeight;
+    timer = setTimeout(advance, delay);
+  }
+
+  function setPlaying(playing) {
+    clearTimeout(timer);
+    terminal.classList.toggle('is-playing', playing);
+    button.textContent = playing ? 'Pause replay' : 'Resume replay';
+    if (playing) advance();
+  }
+
+  function configureReplay() {
+    playback = session();
+    button.hidden = motion.matches;
+    setPlaying(!motion.matches);
+    if (motion.matches) {
+      code.replaceChildren(...lines);
+      output.scrollTop = 0;
+    }
+  }
+
+  button.addEventListener('click', () => setPlaying(!terminal.classList.contains('is-playing')));
+  motion.addEventListener('change', configureReplay);
+  configureReplay();
+}

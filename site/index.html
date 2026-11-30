@@ -31,16 +31,96 @@
           <a class="button secondary" href="getting-started.html">Run your first container</a>
         </div>
       </div>
-      <figure class="agent-record" id="native-mcp-title">
-        <figcaption>Native MCP <span>AI agents on Cix</span></figcaption>
-        <h2>Ask your agent to deploy a service.</h2>
+      <div class="system-window" data-terminal>
+        <div class="window-bar"><span></span><span></span><span></span><b>cixctl / control plane</b></div>
+        <pre class="terminal-output" tabindex="0" aria-label="Representative Cix command session output" aria-live="off"><code><span class="terminal-line"><span class="dim">Cix — Systems, directly.
+(c) The Cix Project — GPL-3.0-or-later
+
+host   cix 0.2.57-618 · slot a · kernel selected by policy
+
+Type a command, "help", or "exit".</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> boot
+<span class="dim">build:       0.2.57-618
+slot:        a
+kernel:      selected by the host's kernel policy
+root disk:   vdb
+esp:         /dev/vdb1
+root_a:      /dev/vdb2
+root_b:      /dev/vdb3
+config:      /dev/vdb4
+containers:  /dev/vdb5</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> boot-manager
+<span class="dim">boot manager: 14336 bytes · installed
+pre-update backup: available</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> container ls
+<span class="dim">dns-1       running  ready=yes  services=dnsmasq:running
+dns-2       running  ready=yes  services=dnsmasq:running
+ldap-1      running  ready=yes  services=glauth:running
+ldap-2      running  ready=yes  services=glauth:running
+ntp-1       running  ready=yes  services=chronyd:running
+ntp-2       running  ready=yes  services=chronyd:running
+syslog-1    running  ready=yes  services=syslogd:running
+syslog-2    running  ready=yes  services=syslogd:running
+jump        running  ready=yes  services=sshd:running
+cr-1        running  ready=yes  services=keepalived:running,bird:running
+cr-2        running  ready=yes  services=keepalived:running,bird:running
+ar-1        running  ready=yes  services=hostapd:running</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> network ls
+<span class="dim">management  &lt;management-network&gt;/24  address=&lt;management-address&gt;
+services    &lt;services-network&gt;/24
+access      &lt;access-network&gt;/24</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> kmod
+<span class="dim">rtw88_8822bu  Live
+rtw88_8822b   Live
+igc           Live
+igb           Live
+e1000e        Live
+ixgbe         Live
+tg3           Live</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> device ls
+<span class="dim">usb: Realtek 802.11ac NIC                         assignable
+pci: vdb (virtio-pci)                               assignable
+net: eth0                                            unassignable
+gpu: card0                                           unassignable
+disk: sr0 QEMU DVD-ROM                              assignable</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> server-health
+<span class="dim">ntp      ntp-1     healthy  in_service=yes
+ntp      ntp-2     healthy  in_service=yes
+syslog   syslog-1  healthy  in_service=yes
+syslog   syslog-2  healthy  in_service=yes
+dns      dns-1     healthy  probe=tcp:53
+dns      dns-2     healthy  probe=tcp:53
+ldap     ldap-1    healthy  probe=tcp:636
+ldap     ldap-2    healthy  probe=tcp:636</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> ldap config show
+<span class="dim">start_uid=10000 start_gid=10000
+client_uri=(unset)
+effective_client_uri=ldaps://&lt;ldap-provider&gt;:636/
+base_dn=dc=&lt;site&gt;,dc=&lt;domain&gt;
+bind_password=(set)
+listeners=managed ldap=off:3893 ldaps=on:636 clients_use=ldaps</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> iso status
+<span class="dim">state=ready
+signature=present</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span> schedule ls
+<span class="dim">refresh-upstreams  pkg.refresh-upstreams  every 6h  ok
+recipe-sync        pkg.sync               every 6h  ok</span></span>
+<span class="terminal-line"><span class="prompt">cix.internal&gt;</span></span></code></pre>
+        <div class="window-status"><span><i aria-hidden="true"></i>Session replay · build 618</span><button type="button" hidden>Pause replay</button></div>
+      </div>
+    </section>
+
+    <section class="agent-record" aria-labelledby="native-mcp-title">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> Native MCP · AI agents on Cix</p>
+        <h2 id="native-mcp-title">Ask your agent to deploy a service.</h2>
         <p>Cix gives an authorised agent tools to build the software, provision its storage and network, and check the running workload. The host checks each call against the agent’s LDAP permissions.</p>
-        <dl>
-          <div><dt>Apply the deployment</dt><dd><code>applyDeployment</code></dd></div>
-          <div><dt>Inspect readiness</dt><dd><code>getContainer</code></dd></div>
-        </dl>
         <a href="agents.html">Follow a deployment from recipe to readiness →</a>
-      </figure>
+      </div>
+      <dl>
+        <div><dt>Apply the deployment</dt><dd><code>applyDeployment</code></dd></div>
+        <div><dt>Inspect readiness</dt><dd><code>getContainer</code></dd></div>
+      </dl>
     </section>
 
     <section class="resources" id="resources" aria-labelledby="machine-title">
