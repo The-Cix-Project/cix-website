@@ -1,25 +1,46 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Let an AI agent investigate a live Cix host through native MCP. Choose what it can change with LDAP group permissions and trace its calls in the host audit log."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Let an AI agent investigate a live Cix host through native MCP. Choose what it can change with LDAP group permissions and trace its calls in the host audit log."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
+<meta name="description" content="Give an AI agent the tools to build software, deploy a service and debug a failed build on Cix. The host enforces its LDAP permissions and audits its calls."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Give an AI agent the tools to build software, deploy a service and debug a failed build on Cix. The host enforces its LDAP permissions and audits its calls."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
 <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
 <body class="inner-page"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html">Project status</a><a class="nav-cta" href="https://github.com/The-Cix-Project/cix">View public source mirror <span aria-hidden="true">↗</span></a></nav></header>
 <main id="main">
     <section class="page-hero architecture-hero">
       <p class="eyebrow">AI agents on Cix</p>
-      <h1>Let an agent investigate a live host.</h1>
-      <p>When a rollout stalls, your agent can ask Cix what the host is waiting for. It needs no shell login. The operating system serves its own tools through the Model Context Protocol (MCP), checks each call against the agent’s LDAP group permissions and records which credential made it.</p>
-      <div class="hero-actions"><a class="button primary" href="#connect">Connect an agent <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="#roles">See what Cix enforces</a></div>
+      <h1>Give your agent a service to run.</h1>
+      <p>On a configured Cix host, your agent can take a service from a package recipe to a running container and check whether it is ready. You choose its LDAP permissions. Cix serves the tools through the Model Context Protocol (MCP), so you can delegate the work without walking through the dashboard or signing into the host.</p>
+      <div class="hero-actions"><a class="button primary" href="#workflow">Follow a deployment <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="#connect">Connect an agent</a></div>
+    </section>
+
+    <section class="verification-section" id="workflow">
+      <div><p class="section-index">A deployment example</p><h2>“Bring up the service and tell me when it’s ready.”</h2></div>
+      <div>
+        <h3>Build the software on Cix.</h3>
+        <p>With a writable recipe source configured, an agent can submit a package recipe with <code>commitPkgRecipe</code>, check that the commit succeeded and request installation into a workload image with <code>pkgInstall</code>. Cix builds the package from source when it needs a new artefact. The agent can follow progress through <code>getPipeline</code>.</p>
+        <h3>Give the service a place to run.</h3>
+        <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, wait for the commit, then call <code>applyDeployment</code> to run that definition.</p>
+        <h3>Check what actually came up.</h3>
+        <p>If the declared image still needs building, Cix can queue the build and continue the deployment once the image is ready. The agent can read the resulting container with <code>getContainer</code> and report the outcome of its configured readiness probe. <a href="operate.html#roll-groups">See how Cix uses readiness during a rollout →</a></p>
+      </div>
+    </section>
+
+    <section class="editorial-lead" id="debug-build">
+      <p class="section-index">Development and debugging</p>
+      <div>
+        <h2>Open the build that failed.</h2>
+        <p>Suppose a package fails its configure step. If the agent requested <code>keep_on_failure</code>, Cix preserves that package’s failed build container. The agent can read the build log with <code>getBuildLog</code> and open the configure script’s own <code>config.log</code> with <code>getContainerFile</code>. That gives it the compiler’s error from the environment where the check ran.</p>
+        <p>After a recipe fix, <code>pkgResume</code> can use the corrected recipe in the preserved container. On a long build, that saves fetching and extracting the source again. In a recorded MCP check, a build log and a container file both came back byte-for-byte identical to their REST responses. <a href="https://github.com/The-Cix-Project/cix/commit/7d9923f683c40c23983af0f43033f8216a3aa20e">Inspect the recorded reads ↗</a></p>
+        <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/remote-development.md">Read the remote development guide ↗</a>
+      </div>
     </section>
 
     <section class="editorial-lead">
-      <p class="section-index">An on-call example</p>
+      <p class="section-index">An agent workstation</p>
       <div>
-        <h2>“The standby has updated. Why is the primary still waiting?”</h2>
-        <p>Suppose the two workloads belong to an ordered rollout. A read-only agent can find the pair with <code>listContainers</code>, then inspect readiness and the primary’s <code>roll_held</code> reason with <code>getContainer</code>. If Cix reports that the standby is still in its rollback window, the on-call engineer now knows what needs to finish before the primary can move.</p>
-        <p>The answer is grounded in the rollout decision Cix itself reports. Its host daemon serves the same operation through MCP and REST. The agent can investigate while both workloads keep running, and its read-only role leaves the restart decision with the operator.</p>
-        <a href="operate.html#roll-groups">See how Cix orders a rollout →</a>
+        <h2>The agent can live on Cix, too.</h2>
+        <p>The project’s agent workstation runs in its own container. Git and <code>cixctl</code> come in the image. The agent client and its working checkout live on a persistent home volume. The workstation can ask Cix to compile a package in a build container, so it needs no compiler of its own. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/adr/0366-an-agent-workstation-is-its-own-image-with-claude-code-on-its-volume.md">Inspect the workstation design ↗</a></p>
+        <p>The same build system produces Cix itself. On a host configured to follow Cix releases, publishing the recipe for a tagged Cix version can trigger a build of the daemon and CLI and an upgrade of the running control plane. <a href="proof.html">Follow a recorded self-hosted upgrade →</a></p>
       </div>
     </section>
 
@@ -31,7 +52,7 @@
         <h3>A service writer can make the change.</h3>
         <p>Use a separate LDAP identity with an additional group granting <code>services:write</code>. That permission covers the services area, including DNS servers as well as records. In a separate run, a write-enabled credential created, updated and deleted a DNS record through MCP. The host audit recorded all three results. <a href="https://github.com/The-Cix-Project/cix/commit/aa99eb1f204049ce252d5daf0f0ead26cad250d3">Inspect the three writes ↗</a></p>
         <h3>You keep control of who gets access.</h3>
-        <p>Cix offers each agent the tools its groups allow and checks permission again at execution. Even if a group grants identity administration, an agent’s app password cannot create users, change group permissions or issue new credentials. The same restriction applies over REST. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Read the credential rules ↗</a></p>
+        <p>A build role can grant <code>packages:write</code>, while a deployment role can grant <code>containers:write</code>. Cix offers each agent the tools its groups allow and checks permission again at execution. Even if a group grants identity administration, an agent’s app password cannot create users, change group permissions or issue new credentials. The same restriction applies over REST. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Read the credential rules ↗</a></p>
       </div>
     </section>
 

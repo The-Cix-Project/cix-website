@@ -55,15 +55,14 @@ h1 span { color: var(--copper); }
 .button.secondary { color: var(--paper); border-color: rgba(243,240,231,.42); }
 .button.secondary:hover, .button.dark-outline:hover { border-color: var(--copper); color: var(--copper); }
 .button.dark-outline { border-color: #657078; }
-/* Recorded permission checks on the home page. */
+/* Agent workflow on the home page. */
 .agent-record { width: 100%; margin: 0; padding: clamp(20px, 3vw, 42px); border: 1px solid #424c50; border-top: 3px solid var(--copper); background: var(--ferrite); }
 .agent-record figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--nickel); font: 11px/1.4 var(--mono); }
 .agent-record h2 { margin: 32px 0 12px; font-size: clamp(30px, 3.4vw, 48px); }
 .agent-record p { color: #c8cccd; }
-.agent-record dl { margin: 24px 0; border-top: 1px solid var(--line); }
+.agent-record dl { margin: 24px 0 20px; border-top: 1px solid var(--line); }
 .agent-record dl div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .agent-record dd { margin: 0; font: 600 13px var(--mono); color: var(--phosphor); }
-.agent-record dl div:last-child dd { color: #efa579; }
 .agent-record a { color: var(--paper); text-underline-offset: 4px; }
 
 .window-bar { height: 46px; display: flex; align-items: center; gap: 7px; padding: 0 16px; color: #717b81; background: var(--ferrite); border-bottom: 1px solid #30383e; }
