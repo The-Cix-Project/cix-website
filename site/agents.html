@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Connect an AI agent to a Cix host through native MCP. Give it a directory identity, choose what it can change and inspect its audit trail."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Connect an AI agent to a Cix host through native MCP. Give it a directory identity, choose what it can change and inspect its audit trail."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
+<link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body class="inner-page"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html">Project status</a><a class="nav-cta" href="https://github.com/The-Cix-Project/cix">View public source mirror <span aria-hidden="true">↗</span></a></nav></header>
+<main id="main">
+    <section class="page-hero architecture-hero">
+      <p class="eyebrow">AI agents on Cix</p>
+      <h1>Give your agent a role on the host.</h1>
+      <p>Ask an agent why a workload update is waiting. Cix can give it the container’s state and the reason for the hold, while keeping changes to the host in your hands. The agent uses the Model Context Protocol (MCP) served by the operating system itself.</p>
+      <div class="hero-actions"><a class="button primary" href="#connect">Connect an agent <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="proof.html#agent-runs">Inspect recorded calls</a></div>
+    </section>
+
+    <section class="editorial-lead">
+      <p class="section-index">How the agent gets its answer</p>
+      <div>
+        <h2>Why is the primary still waiting?</h2>
+        <p>Suppose you have scheduled a standby to update before the primary. An agent with read access can use <code>listContainers</code> to find the pair, then <code>getContainer</code> to inspect readiness and the reported <code>roll_held</code> reason. If the standby is still in its rollback window, the agent can explain the wait without restarting either workload.</p>
+        <p>The host daemon, <code>cixd</code>, builds its tool list from the API operations marked for MCP. Each tool describes its inputs. The agent calls the same operation handler that serves REST clients, so the answer comes from the host’s own state.</p>
+        <a href="operate.html#roll-groups">How ordered updates work →</a>
+      </div>
+    </section>
+
+    <section class="verification-section" id="roles">
+      <div><p class="section-index">Separation of duties</p><h2>Choose who can change a service.</h2></div>
+      <div>
+        <h3>An agent that inspects workloads</h3>
+        <p>Give it its own LDAP user in the standard <code>cix-agents</code> group. That group grants gateway access and read permissions. It can inspect containers and DNS records. A request to create a DNS record is refused.</p>
+        <h3>An agent that maintains DNS</h3>
+        <p>Give this agent a separate user and an additional group with <code>services:write</code>. It can create, update and delete a record. The grant covers the services area, including DNS server changes. Cix filters the advertised tools by the caller’s grants and checks permission again when a tool is called.</p>
+        <h3>The identity administrator</h3>
+        <p>Agents authenticate with revocable app passwords. Even when the user’s groups grant <code>identity:write</code>, that credential cannot create users, change group permissions or issue another app password. Its group grants also apply when it calls REST directly.</p>
+      </div>
+    </section>
+
+    <section class="boundaries-section" id="connect">
+      <div><p class="section-index">First connection</p><h2>Start with read access.</h2><p>MCP is off by default. Use an MCP client that supports HTTP and can trust your host’s TLS certificate.</p><a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Follow the setup commands →</a></div>
+      <ul>
+        <li><strong>Enable the gateway</strong><span>Check <code>cixctl mcp show</code>, then use <code>cixctl mcp on</code> when you are ready to accept connections.</span></li>
+        <li><strong>Connect as the agent</strong><span>Create a directory user in <code>cix-agents</code> and issue it a named app password. Configure the client to trust the platform CA and send that credential over HTTPS to <code>/v1/mcp</code> on the host.</span></li>
+        <li><strong>Ask which containers are running</strong><span>Have the client discover its tools and call <code>listContainers</code>. On the host, <code>cixctl logs --source=audit</code> shows the agent identity, credential name, tool and result. A permission refusal names the missing grant.</span></li>
+        <li><strong>End access for one client</strong><span>Revoke its named app password when you retire the integration. Other clients with their own credentials can keep working.</span></li>
+      </ul>
+    </section>
+  </main><footer>
+    <div class="footer-identity"><a class="brand footer-brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="39" height="23"><span>cix</span></a><p>Source-native systems. Directly.</p></div>
+    <div class="footer-links">
+      <div><h2>Guides</h2><ul><li><a href="operate.html">Operate</a></li><li><a href="api.html">API</a></li><li><a href="agents.html">AI agents</a></li><li><a href="build.html">Build</a></li><li><a href="resources.html">Resources</a></li></ul></div>
+      <div><h2>Project</h2><ul><li><a href="proof.html">Engineering notes</a></li><li><a href="trust.html">Trust and limits</a></li><li><a href="contribute.html">Contribute</a></li><li><a href="https://github.com/The-Cix-Project/cix">Public source mirror</a></li><li><a href="https://github.com/The-Cix-Project/cix/blob/master/docs/README.md">Documentation</a></li><li><a href="https://github.com/The-Cix-Project/cix/issues">Issues and community</a></li><li><a href="sitemap.html">Sitemap</a></li></ul></div>
+      <div><h2>Terms</h2><ul><li><a href="https://github.com/The-Cix-Project/cix/blob/master/LICENSE">Cix software licence</a></li><li><a href="https://github.com/The-Cix-Project/cix-website/blob/master/LICENSE">Website rights</a></li><li><a href="https://github.com/The-Cix-Project/cix/blob/master/TRADEMARK.md">Brand policy</a></li></ul></div>
+    </div>
+  </footer><script src="app.js"></script></body></html>

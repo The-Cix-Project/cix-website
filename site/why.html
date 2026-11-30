@@ -28,7 +28,7 @@
     <section class="argument-grid">
       <article><span>01</span><h2>Change the host under running workloads.</h2><p>Cix stages a new read-only root in the inactive slot. On a same-kernel upgrade, the new daemon can take over the existing containers. Kernel changes use a reboot.</p><a href="architecture.html#host">Inspect the host architecture →</a></article>
       <article><span>02</span><h2>Build the system on itself.</h2><p>Cix’s package system connects recipes, verified inputs, builds, packages, immutable images, artefacts, and rolling delivery. It can use its own container and recipe machinery to rebuild Cix and the kernel on-box.</p><a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/building-cix.md">Read the build guide ↗</a></article>
-      <article><span>03</span><h2>Give an agent a separate identity.</h2><p><code>cixd</code> alone reaches the runtime and host primitives. Its native MCP gateway checks each tool call against the same permissions as REST. Agents use revocable app passwords. The daemon refuses identity writes with those credentials, even for a user whose groups grant them.</p><a href="api.html#native-mcp">Inspect the MCP access model →</a></article>
+      <article><span>03</span><h2>Give an agent a separate identity.</h2><p><code>cixd</code> alone reaches the runtime and host primitives. Its native MCP gateway checks each tool call against the same permissions as REST. Agents use revocable app passwords. The daemon refuses identity writes with those credentials, even for a user whose groups grant them.</p><a href="agents.html">Inspect the MCP access model →</a></article>
       <article><span>04</span><h2>Hardware is explicit.</h2><p>A workload can receive a physical interface or a device grant. A volume can adopt an existing filesystem by UUID, keeping its contents in place.</p><a href="resources.html">Inspect storage and device grants →</a></article>
     </section>
 
@@ -46,7 +46,7 @@
   <footer>
     <div class="footer-identity"><a class="brand footer-brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="39" height="23"><span>cix</span></a><p>Source-native systems. Directly.</p></div>
     <div class="footer-links">
-      <div><h2>Guides</h2><ul><li><a href="operate.html">Operate</a></li><li><a href="api.html">API and MCP</a></li><li><a href="build.html">Build</a></li><li><a href="resources.html">Resources</a></li></ul></div>
+      <div><h2>Guides</h2><ul><li><a href="operate.html">Operate</a></li><li><a href="api.html">API</a></li><li><a href="agents.html">AI agents</a></li><li><a href="build.html">Build</a></li><li><a href="resources.html">Resources</a></li></ul></div>
       <div><h2>Project</h2><ul><li><a href="proof.html">Engineering notes</a></li><li><a href="trust.html">Trust and limits</a></li><li><a href="contribute.html">Contribute</a></li><li><a href="https://github.com/The-Cix-Project/cix">Public source mirror</a></li><li><a href="https://github.com/The-Cix-Project/cix/blob/master/docs/README.md">Documentation</a></li><li><a href="https://github.com/The-Cix-Project/cix/issues">Issues and community</a></li><li><a href="sitemap.html">Sitemap</a></li></ul></div>
       <div><h2>Terms</h2><ul><li><a href="https://github.com/The-Cix-Project/cix/blob/master/LICENSE">Cix software licence</a></li><li><a href="https://github.com/The-Cix-Project/cix-website/blob/master/LICENSE">Website rights</a></li><li><a href="https://github.com/The-Cix-Project/cix/blob/master/TRADEMARK.md">Brand policy</a></li></ul></div>
     </div>

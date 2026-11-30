@@ -4,6 +4,8 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Added AI agents on Cix, covering typed host tools, role-scoped access, audit records and first connection through the native MCP gateway.
+
 - Reviewed Cix from `cf235cbf` through `7f4a4d30`. Updated the operator, API, service, hardware, build and first-use guides for site-owned deployment repositories, ordered image rolls, required readiness probes, certificate aliases, USB mode switching, kernel device support and complete package seeds.
 
 - Rewrote the product overview around installing and operating Cix OS. The technical guides describe workload behaviour and compatibility, with dated host runs available in Engineering notes.

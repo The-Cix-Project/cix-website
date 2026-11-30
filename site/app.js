@@ -14,6 +14,7 @@ const primaryLinks = [
   ['trust.html', 'Trust and limits', 'Review agent permissions, isolation and release integrity.'],
   ['operate.html', 'Operate', 'Plan host upgrades, workload restarts and persistent state.'],
   ['api.html', 'API', 'Use REST or native MCP with directory-backed permissions.'],
+  ['agents.html', 'AI agents', 'Connect an agent, choose its role and audit its actions.'],
   ['build.html', 'Build', 'Follow package outputs into the root image and boot slot.'],
   ['resources.html', 'Resources', 'Assign hardware, place volumes and adopt an existing filesystem.'],
   ['why.html', 'Why Cix', 'Decide whether the operating model fits your machine.'],
@@ -25,7 +26,7 @@ const primaryLinks = [
   ['sitemap.html', 'Sitemap', 'Find every public page.'],
   ['404.html', 'Not found', 'Return to the site from a missing address.'],
 ];
-const navigationLinks = primaryLinks.filter(([href]) => !['index.html', 'try.html', 'trust.html', 'operate.html', 'api.html', 'build.html', 'resources.html', 'sitemap.html', 'proof.html', 'contribute.html', '404.html'].includes(href));
+const navigationLinks = primaryLinks.filter(([href]) => !['index.html', 'try.html', 'trust.html', 'operate.html', 'api.html', 'agents.html', 'build.html', 'resources.html', 'sitemap.html', 'proof.html', 'contribute.html', '404.html'].includes(href));
 
 window.CIX_SITE_MAP = primaryLinks;
 
