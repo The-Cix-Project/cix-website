@@ -1,37 +1,37 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Connect an AI agent to a Cix host through native MCP. Give it a directory identity, choose what it can change and inspect its audit trail."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Connect an AI agent to a Cix host through native MCP. Give it a directory identity, choose what it can change and inspect its audit trail."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
+<meta name="description" content="Let an AI agent investigate a live Cix host through native MCP. Choose what it can change with LDAP group permissions and trace its calls in the host audit log."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Let an AI agent investigate a live Cix host through native MCP. Choose what it can change with LDAP group permissions and trace its calls in the host audit log."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
 <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
 <body class="inner-page"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html">Project status</a><a class="nav-cta" href="https://github.com/The-Cix-Project/cix">View public source mirror <span aria-hidden="true">↗</span></a></nav></header>
 <main id="main">
     <section class="page-hero architecture-hero">
       <p class="eyebrow">AI agents on Cix</p>
-      <h1>Give your agent a role on the host.</h1>
-      <p>Ask an agent why a workload update is waiting. Cix can give it the container’s state and the reason for the hold, while keeping changes to the host in your hands. The agent uses the Model Context Protocol (MCP) served by the operating system itself.</p>
-      <div class="hero-actions"><a class="button primary" href="#connect">Connect an agent <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="proof.html#agent-runs">Inspect recorded calls</a></div>
+      <h1>Let an agent investigate a live host.</h1>
+      <p>When a rollout stalls, your agent can ask Cix what the host is waiting for. It needs no shell login. The operating system serves its own tools through the Model Context Protocol (MCP), checks each call against the agent’s LDAP group permissions and records which credential made it.</p>
+      <div class="hero-actions"><a class="button primary" href="#connect">Connect an agent <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="#roles">See what Cix enforces</a></div>
     </section>
 
     <section class="editorial-lead">
-      <p class="section-index">How the agent gets its answer</p>
+      <p class="section-index">An on-call example</p>
       <div>
-        <h2>Why is the primary still waiting?</h2>
-        <p>Suppose you have scheduled a standby to update before the primary. An agent with read access can use <code>listContainers</code> to find the pair, then <code>getContainer</code> to inspect readiness and the reported <code>roll_held</code> reason. If the standby is still in its rollback window, the agent can explain the wait without restarting either workload.</p>
-        <p>The host daemon, <code>cixd</code>, builds its tool list from the API operations marked for MCP. Each tool describes its inputs. The agent calls the same operation handler that serves REST clients, so the answer comes from the host’s own state.</p>
-        <a href="operate.html#roll-groups">How ordered updates work →</a>
+        <h2>“The standby has updated. Why is the primary still waiting?”</h2>
+        <p>Suppose the two workloads belong to an ordered rollout. A read-only agent can find the pair with <code>listContainers</code>, then inspect readiness and the primary’s <code>roll_held</code> reason with <code>getContainer</code>. If Cix reports that the standby is still in its rollback window, the on-call engineer now knows what needs to finish before the primary can move.</p>
+        <p>The answer is grounded in the rollout decision Cix itself reports. Its host daemon serves the same operation through MCP and REST. The agent can investigate while both workloads keep running, and its read-only role leaves the restart decision with the operator.</p>
+        <a href="operate.html#roll-groups">See how Cix orders a rollout →</a>
       </div>
     </section>
 
     <section class="verification-section" id="roles">
-      <div><p class="section-index">Separation of duties</p><h2>Choose who can change a service.</h2></div>
+      <div><p class="section-index">Separation of duties</p><h2>Who gets to change DNS?</h2></div>
       <div>
-        <h3>An agent that inspects workloads</h3>
-        <p>Give it its own LDAP user in the standard <code>cix-agents</code> group. That group grants gateway access and read permissions. It can inspect containers and DNS records. A request to create a DNS record is refused.</p>
-        <h3>An agent that maintains DNS</h3>
-        <p>Give this agent a separate user and an additional group with <code>services:write</code>. It can create, update and delete a record. The grant covers the services area, including DNS server changes. Cix filters the advertised tools by the caller’s grants and checks permission again when a tool is called.</p>
-        <h3>The identity administrator</h3>
-        <p>Agents authenticate with revocable app passwords. Even when the user’s groups grant <code>identity:write</code>, that credential cannot create users, change group permissions or issue another app password. Its group grants also apply when it calls REST directly.</p>
+        <h3>A read-only agent can inspect the host.</h3>
+        <p>The standard <code>cix-agents</code> group grants MCP access and read permissions. In a recorded run, Cix let that credential list containers. When the same credential requested <code>createDnsRecord</code>, the host refused the call and logged the missing <code>services:write</code> permission. <a href="https://github.com/The-Cix-Project/cix/commit/a46b169d589b9120d028f5a1654d90ab4cf183b3">Inspect the read and refusal ↗</a></p>
+        <h3>A service writer can make the change.</h3>
+        <p>Use a separate LDAP identity with an additional group granting <code>services:write</code>. That permission covers the services area, including DNS servers as well as records. In a separate run, a write-enabled credential created, updated and deleted a DNS record through MCP. The host audit recorded all three results. <a href="https://github.com/The-Cix-Project/cix/commit/aa99eb1f204049ce252d5daf0f0ead26cad250d3">Inspect the three writes ↗</a></p>
+        <h3>You keep control of who gets access.</h3>
+        <p>Cix offers each agent the tools its groups allow and checks permission again at execution. Even if a group grants identity administration, an agent’s app password cannot create users, change group permissions or issue new credentials. The same restriction applies over REST. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Read the credential rules ↗</a></p>
       </div>
     </section>
 
