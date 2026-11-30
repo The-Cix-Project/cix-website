@@ -63,7 +63,7 @@ if (siteMap) {
 
 if (footer) {
   const currentPath = new URL(location.href).pathname;
-  for (const link of footer.querySelectorAll('.footer-links a')) {
+  for (const link of footer.querySelectorAll('a')) {
     if (link.origin === location.origin && link.pathname === currentPath) {
       link.setAttribute('aria-current', 'page');
     }
