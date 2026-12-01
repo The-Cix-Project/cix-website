@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Follow a recorded self-hosted Cix upgrade, compare two MCP identities changing DNS, and inspect an earlier CLI and dashboard capture."><meta property="og:type" content="website"><meta property="og:title" content="Engineering notes — Cix"><meta property="og:description" content="Follow a recorded self-hosted Cix upgrade, compare two MCP identities changing DNS, and inspect an earlier CLI and dashboard capture."><meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#0a0d0f"><title>Engineering notes — Cix</title>
-  <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=route-catalogue">
+  <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=section-rhythm">
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,8 +42,8 @@
     </section>
 
     <section class="editorial-lead" id="client-capture">
-      <p class="section-index">Historical capture · September 2026</p>
-      <div><h2>One hostname in the CLI, REST and dashboard.</h2><p>A CLI write on a disposable daemon set the site identity. A separate REST read and the dashboard screenshot below show what changed.</p></div>
+      <div><p class="section-index">Historical capture · September 2026</p><h2>One hostname in the CLI, REST and dashboard.</h2></div>
+      <div><p>A CLI write on a disposable daemon set the site identity. A separate REST read and the dashboard screenshot below show what changed.</p></div>
     </section>
     <section class="proof-context" aria-label="Capture context"><div><small>Source revision</small><strong><code>4d5f4ffa</code></strong></div><div><small>Captured</small><strong>1 September 2026</strong></div><div><small>Daemon</small><strong>Captured daemon build, TCC</strong></div><div><small>Fixture</small><strong>Disposable local data directory</strong></div></section>
     <section class="proof-workflow"><div class="section-heading"><div><p class="section-index">The workflow</p><h2>Set the site name and read it back.</h2></div><p>The site identity is a small example chosen because it is safe to reproduce. The same client boundary applies throughout Cix: <code>cixctl</code> and the dashboard call the REST API rather than private control paths.</p></div><div class="workflow-grid">

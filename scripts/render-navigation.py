@@ -25,6 +25,12 @@ def render(path: Path, markup: str) -> str:
     markup = re.sub(r'(<nav id="site-nav"[^>]*>).*?(</nav>)',
                     lambda match: match[1] + "".join(header) + match[2], markup, flags=re.S)
 
+    markup = re.sub(
+        r'(<a class="brand footer-brand" href="/?index.html")(?: aria-current="page")?>',
+        lambda match: match[1] + (' aria-current="page"' if path.name == "index.html" else "") + ">",
+        markup,
+    )
+
     groups = []
     for title, links in catalogue["footer"].items():
         items = "\n".join(f"            <li>{link(href, label)}</li>" for href, label in links)

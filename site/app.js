@@ -68,9 +68,9 @@ if (search instanceof HTMLFormElement && searchInput instanceof HTMLInputElement
 const replay = document.querySelector('[data-terminal]');
 const transcript = replay?.querySelector('.terminal-output');
 const transcriptCode = transcript?.querySelector('code');
-const replayControl = replay?.querySelector('button');
+const [replayControl, restartControl] = replay?.querySelectorAll('button') ?? [];
 
-if (replay && transcript && transcriptCode && replayControl) {
+if (replay && transcript && transcriptCode && replayControl && restartControl) {
   const terminal = replay;
   const output = transcript;
   const code = transcriptCode;
@@ -91,7 +91,7 @@ if (replay && transcript && transcriptCode && replayControl) {
         const prompt = source.querySelector('.prompt')?.cloneNode(true);
         if (prompt) line.appendChild(prompt);
         code.append(line);
-        yield 550;
+        yield 220;
         const text = source.querySelector('.prompt')?.nextSibling?.textContent?.trimEnd() || '';
         const typed = document.createTextNode('');
         line.appendChild(typed);
@@ -102,8 +102,14 @@ if (replay && transcript && transcriptCode && replayControl) {
         const answer = source.querySelector('.dim');
         if (answer) {
           yield 250;
-          if (line instanceof Element) line.append('\n', answer.cloneNode(true));
-          yield 1800;
+          const printed = answer.cloneNode(false);
+          line.appendChild(document.createTextNode('\n'));
+          line.appendChild(printed);
+          for (const row of (answer.textContent ?? '').split('\n')) {
+            printed.appendChild(document.createTextNode(row + '\n'));
+            yield 55;
+          }
+          yield 950;
         }
       }
       yield 5000;
@@ -127,6 +133,7 @@ if (replay && transcript && transcriptCode && replayControl) {
   function configureReplay() {
     playback = session();
     button.hidden = false;
+    restartControl.hidden = false;
     setPlaying(!motion.matches);
     if (motion.matches) {
       button.textContent = 'Play replay';
@@ -136,6 +143,16 @@ if (replay && transcript && transcriptCode && replayControl) {
   }
 
   button.addEventListener('click', () => setPlaying(!terminal.classList.contains('is-playing')));
+  restartControl.addEventListener('click', () => {
+    playback = session();
+    setPlaying(true);
+  });
+  output.addEventListener('wheel', () => {
+    if (terminal.classList.contains('is-playing')) setPlaying(false);
+  }, { passive: true });
+  output.addEventListener('touchmove', () => {
+    if (terminal.classList.contains('is-playing')) setPlaying(false);
+  }, { passive: true });
   motion.addEventListener('change', configureReplay);
   configureReplay();
 }

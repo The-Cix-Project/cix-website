@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Give an AI agent the tools to build software, deploy a service and debug a failed build on Cix. The host enforces its LDAP permissions and audits its calls."><meta property="og:type" content="website"><meta property="og:title" content="AI agents on Cix — Native MCP access"><meta property="og:description" content="Give an AI agent the tools to build software, deploy a service and debug a failed build on Cix. The host enforces its LDAP permissions and audits its calls."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>AI agents on Cix — Native MCP access</title>
-<link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=route-catalogue"></head>
-<body class="inner-page agents-page"><a class="skip-link" href="#main">Skip to content</a>
+<link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=section-rhythm"></head>
+<body class="inner-page"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html">Project status</a><a href="https://github.com/The-Cix-Project/cix" class="nav-cta">View public source mirror ↗</a></nav></header>
 <main id="main">
     <section class="page-hero architecture-hero">
@@ -19,26 +19,24 @@
         <h3>Build the software on Cix.</h3>
         <p>With a writable recipe source configured, an agent can submit a package recipe with <code>commitPkgRecipe</code>, check that the commit succeeded and request installation into a workload image with <code>pkgInstall</code>. Cix builds the package from source when it needs a new artefact. The agent can follow progress through <code>getPipeline</code>.</p>
         <h3>Give the service a place to run.</h3>
-        <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, wait for the commit, then call <code>applyDeployment</code> to run that definition.</p>
+        <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, wait for the commit to succeed and call <code>applyDeployment</code> to run that definition.</p>
         <h3>Check what actually came up.</h3>
         <p>If the declared image still needs building, Cix can queue the build and continue the deployment once the image is ready. The agent can read the resulting container with <code>getContainer</code> and report the outcome of its configured readiness probe. <a href="operate.html#roll-groups">See how Cix uses readiness during a rollout →</a></p>
       </div>
     </section>
 
     <section class="editorial-lead" id="debug-build">
-      <p class="section-index">Development and debugging</p>
+      <div><p class="section-index">Development and debugging</p><h2>Open the build that failed.</h2></div>
       <div>
-        <h2>Open the build that failed.</h2>
-        <p>Suppose a package fails its configure step. If the agent requested <code>keep_on_failure</code>, Cix preserves that package’s failed build container. The agent can read the build log with <code>getBuildLog</code> and open the configure script’s own <code>config.log</code> with <code>getContainerFile</code>. That gives it the compiler’s error from the environment where the check ran.</p>
-        <p>After a recipe fix, <code>pkgResume</code> can use the corrected recipe in the preserved container. On a long build, that saves fetching and extracting the source again. In a recorded MCP check, a build log and a container file both came back byte-for-byte identical to their REST responses. <a href="https://github.com/The-Cix-Project/cix/commit/7d9923f683c40c23983af0f43033f8216a3aa20e">Inspect the recorded reads ↗</a></p>
+        <p>Suppose a package fails its configure step. If the agent requested <code>keep_on_failure</code>, Cix preserves that package’s failed build container. The agent can read the build log with <code>getBuildLog</code> and open the configure script’s own <code>config.log</code> with <code>getContainerFile</code>. The log can show which check failed and the diagnostic produced inside the build container.</p>
+        <p>For a preserved build, <code>pkgResume</code> can use a corrected recipe version with the existing source tree. On a long build, that saves fetching and extracting the source again. In a recorded MCP check, a build log and a container file both came back byte-for-byte identical to their REST responses. <a href="https://github.com/The-Cix-Project/cix/commit/7d9923f683c40c23983af0f43033f8216a3aa20e">Inspect the recorded reads ↗</a></p>
         <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/remote-development.md">Read the remote development guide ↗</a>
       </div>
     </section>
 
     <section class="editorial-lead">
-      <p class="section-index">An agent workstation</p>
+      <div><p class="section-index">An agent workstation</p><h2>The agent can live on Cix, too.</h2></div>
       <div>
-        <h2>The agent can live on Cix, too.</h2>
         <p>The project’s agent workstation runs in its own container. Git and <code>cixctl</code> come in the image. The agent client and its working checkout live on a persistent home volume. The workstation can ask Cix to compile a package in a build container, so it needs no compiler of its own. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/adr/0366-an-agent-workstation-is-its-own-image-with-claude-code-on-its-volume.md">Inspect the workstation design ↗</a></p>
         <p>The same build system produces Cix itself. On a host configured to follow Cix releases, publishing the recipe for a tagged Cix version can trigger a build of the daemon and CLI and an upgrade of the running control plane. <a href="proof.html">Follow a recorded self-hosted upgrade →</a></p>
       </div>
