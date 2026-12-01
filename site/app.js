@@ -155,9 +155,10 @@ if (terminal) {
 
   function configureReplay() {
     playback = session();
-    button.hidden = motion.matches;
+    button.hidden = false;
     setPlaying(!motion.matches);
     if (motion.matches) {
+      button.textContent = 'Play replay';
       code.replaceChildren(...lines);
       output.scrollTop = 0;
     }

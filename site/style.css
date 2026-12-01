@@ -73,6 +73,10 @@ h1 span { color: var(--copper); }
 .terminal-output .prompt { color: var(--copper); }
 .terminal-output .dim { color: #a4afb4; }
 .system-window.is-playing .terminal-line:last-child::after { content: ""; display: inline-block; width: .65em; height: 1.1em; margin-left: 3px; vertical-align: -.18em; background: var(--phosphor); }
+@media (prefers-reduced-motion: no-preference) {
+  .system-window.is-playing .terminal-line:last-child::after { animation: terminal-blink 1s step-end infinite; }
+}
+@keyframes terminal-blink { 50% { opacity: 0; } }
 .window-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 6px 16px; color: var(--nickel); background: var(--ferrite); border-top: 1px solid var(--line); font: 11px var(--mono); }
 .window-status i { display: inline-block; width: 6px; height: 6px; margin-right: 7px; background: var(--phosphor); border-radius: 50%; }
 .window-status button { padding: 6px 0; color: var(--paper); background: none; border: 0; font: inherit; cursor: pointer; }
@@ -262,6 +266,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .editorial-lead { padding-top: 110px; padding-bottom: 110px; display: grid; grid-template-columns: 1fr 3fr; gap: 48px; }
 .editorial-lead code { overflow-wrap: anywhere; }
 .editorial-lead h2 { max-width: 850px; }
+.agents-page .editorial-lead h2 { margin-bottom: 20px; font-size: clamp(30px, 3.5vw, 44px); line-height: 1.1; }
 .editorial-lead div p { max-width: 790px; color: #505a5e; font-size: 20px; }
 .argument-grid { display: grid; grid-template-columns: repeat(2, 1fr); padding-bottom: 110px; }
 .argument-grid article { min-height: 390px; padding: 40px; border-top: 1px solid #bbb8af; border-right: 1px solid #bbb8af; }
