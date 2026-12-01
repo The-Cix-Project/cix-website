@@ -16,6 +16,11 @@ To make it reachable from another machine on the network:
 python3 tools/dev-server.py --host 0.0.0.0 --port 8080
 ```
 
+Edit `site/routes.json` to change shared navigation, then run
+`python3 scripts/render-navigation.py`. The site checker verifies the generated
+HTML. The deployment updater renders the download and trust pages from the
+release manifest when it refreshes the installer.
+
 ## Deploy
 
 Serve the `site/` directory as static files with Caddy, nginx, or any static host.

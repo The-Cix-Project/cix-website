@@ -5,7 +5,7 @@ Use this checklist to keep the production website and its public download path f
 ## Release and domain
 
 - [ ] Point the production domain and `www` policy at the published site.
-- [x] Point the website and cache links at public infrastructure in `site/site-config.js`, `site/get.html`, and navigation.
+- [x] Point the website and cache links at public infrastructure in `tools/update-release.sh`, `site/get.html`, and navigation.
 - [ ] Confirm HTTPS, certificate renewal, HSTS policy, and a safe redirect from HTTP.
 - [ ] Confirm the public source repository, issue tracker, API specification, and brand assets are reachable.
 - [ ] Confirm the current installer, detached signature, release key, and SHA-256 values from Cix Cache.

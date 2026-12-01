@@ -1,0 +1,173 @@
+{
+  "pages": [
+    {
+      "href": "index.html",
+      "label": "Home",
+      "description": "Cix on a dedicated container host."
+    },
+    {
+      "href": "try.html",
+      "label": "Try Cix",
+      "description": "Choose a VM or a hardware trial and check agent access."
+    },
+    {
+      "href": "getting-started.html",
+      "label": "Get started",
+      "description": "Boot the host and run a first container."
+    },
+    {
+      "href": "get.html",
+      "label": "Download Cix",
+      "description": "Download the UEFI installer, signature and release key."
+    },
+    {
+      "href": "trust.html",
+      "label": "Trust and limits",
+      "description": "Review agent permissions, isolation and release integrity."
+    },
+    {
+      "href": "operate.html",
+      "label": "Operate",
+      "description": "Plan host upgrades, workload restarts and persistent state."
+    },
+    {
+      "href": "api.html",
+      "label": "API",
+      "description": "Use REST or native MCP with directory-backed permissions."
+    },
+    {
+      "href": "agents.html",
+      "label": "AI agents",
+      "description": "Build, deploy and debug a service through native MCP with agent-specific permissions."
+    },
+    {
+      "href": "build.html",
+      "label": "Build",
+      "description": "Follow package outputs into the root image and boot slot."
+    },
+    {
+      "href": "resources.html",
+      "label": "Resources",
+      "description": "Assign hardware, place volumes and adopt an existing filesystem."
+    },
+    {
+      "href": "why.html",
+      "label": "Why Cix",
+      "description": "Decide whether the operating model fits your machine."
+    },
+    {
+      "href": "architecture.html",
+      "label": "Architecture",
+      "description": "Trace a client request from cixd to the kernel."
+    },
+    {
+      "href": "services.html",
+      "label": "Services",
+      "description": "Run directory, DNS, DHCP and time services in containers."
+    },
+    {
+      "href": "status.html",
+      "label": "Project status",
+      "description": "Check installation requirements, compatibility and alpha limits."
+    },
+    {
+      "href": "proof.html",
+      "label": "Engineering notes",
+      "description": "Inspect a host upgrade, agent permissions and a dashboard capture."
+    },
+    {
+      "href": "contribute.html",
+      "label": "Contribute",
+      "description": "Report a result or prepare a signed-off patch."
+    },
+    {
+      "href": "sitemap.html",
+      "label": "Sitemap",
+      "description": "Find every public page."
+    },
+    {
+      "href": "404.html",
+      "label": "Not found",
+      "description": "Return to the site from a missing address."
+    }
+  ],
+  "header": [
+    "getting-started.html",
+    "get.html",
+    "why.html",
+    "architecture.html",
+    "services.html",
+    "status.html"
+  ],
+  "footer": {
+    "Operate Cix": [
+      [
+        "operate.html",
+        "Host operations"
+      ],
+      [
+        "resources.html",
+        "Storage and hardware"
+      ],
+      [
+        "trust.html",
+        "Trust and limits"
+      ]
+    ],
+    "Develop with Cix": [
+      [
+        "agents.html",
+        "AI agents"
+      ],
+      [
+        "api.html",
+        "API reference"
+      ],
+      [
+        "build.html",
+        "Build Cix"
+      ],
+      [
+        "https://github.com/The-Cix-Project/cix/blob/master/docs/README.md",
+        "Documentation"
+      ]
+    ],
+    "Project": [
+      [
+        "proof.html",
+        "Engineering notes"
+      ],
+      [
+        "https://github.com/The-Cix-Project/cix",
+        "Source code"
+      ],
+      [
+        "contribute.html",
+        "Contribute"
+      ],
+      [
+        "https://github.com/The-Cix-Project/cix/issues",
+        "Issue tracker"
+      ]
+    ]
+  },
+  "utilities": [
+    [
+      "sitemap.html",
+      "Sitemap"
+    ],
+    [
+      "https://github.com/The-Cix-Project/cix/blob/master/LICENSE",
+      "Software licence"
+    ],
+    [
+      "https://github.com/The-Cix-Project/cix-website/blob/master/LICENSE",
+      "Website rights"
+    ],
+    [
+      "https://github.com/The-Cix-Project/cix/blob/master/TRADEMARK.md",
+      "Brand policy"
+    ]
+  ],
+  "source": "https://github.com/The-Cix-Project/cix"
+}

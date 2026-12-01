@@ -1,115 +1,85 @@
-const siteRoot = new URL('.', document.currentScript.src);
-const menuButton = document.querySelector('.menu-button');
+// @ts-check
+const menuControl = document.querySelector('.menu-button');
 const navigation = document.querySelector('#site-nav');
-const footer = document.querySelector('footer');
-const mobileNavigation = window.matchMedia('(max-width: 980px)');
 
-// Keep the public menu in one place. Pages retain a small static fallback, but
-// the shared runtime normalises every page to the same order and active state.
-const primaryLinks = [
-  ['index.html', 'Home', 'Cix on a dedicated container host.'],
-  ['try.html', 'Try Cix', 'Choose a VM or a hardware trial and check agent access.'],
-  ['getting-started.html', 'Get started', 'Boot the host and run a first container.'],
-  ['get.html', 'Download Cix', 'Download the UEFI installer, signature and release key.'],
-  ['trust.html', 'Trust and limits', 'Review agent permissions, isolation and release integrity.'],
-  ['operate.html', 'Operate', 'Plan host upgrades, workload restarts and persistent state.'],
-  ['api.html', 'API', 'Use REST or native MCP with directory-backed permissions.'],
-  ['agents.html', 'AI agents', 'Build, deploy and debug a service through an agent with its own permissions.'],
-  ['build.html', 'Build', 'Follow package outputs into the root image and boot slot.'],
-  ['resources.html', 'Resources', 'Assign hardware, place volumes and adopt an existing filesystem.'],
-  ['why.html', 'Why Cix', 'Decide whether the operating model fits your machine.'],
-  ['architecture.html', 'Architecture', 'Trace a client request from cixd to the kernel.'],
-  ['services.html', 'Services', 'Run directory, DNS, DHCP and time services in containers.'],
-  ['status.html', 'Project status', 'Check installation requirements, compatibility and alpha limits.'],
-  ['proof.html', 'Engineering notes', 'Inspect a host upgrade, agent permissions and a dashboard capture.'],
-  ['contribute.html', 'Contribute', 'Report a result or prepare a signed-off patch.'],
-  ['sitemap.html', 'Sitemap', 'Find every public page.'],
-  ['404.html', 'Not found', 'Return to the site from a missing address.'],
-];
-const navigationLinks = primaryLinks.filter(([href]) => !['index.html', 'try.html', 'trust.html', 'operate.html', 'api.html', 'agents.html', 'build.html', 'resources.html', 'sitemap.html', 'proof.html', 'contribute.html', '404.html'].includes(href));
+if (menuControl instanceof HTMLButtonElement && navigation instanceof HTMLElement) {
+  const menuButton = menuControl;
+  const header = navigation.closest('.site-header');
+  const isOpen = () => menuButton.getAttribute('aria-expanded') === 'true';
 
-window.CIX_SITE_MAP = primaryLinks;
+  /** @param {boolean} open */
+  function setMenu(open) {
+    menuButton.setAttribute('aria-expanded', String(open));
+  }
 
-if (navigation) {
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-  navigation.replaceChildren(...navigationLinks.map(([href, label]) => {
-    const link = document.createElement('a');
-    link.href = new URL(href, siteRoot).href;
-    link.textContent = label;
-    if (href === currentPage) link.setAttribute('aria-current', 'page');
-    return link;
-  }), (() => {
-    const link = document.createElement('a');
-    link.className = 'nav-cta';
-    link.href = 'https://github.com/The-Cix-Project/cix';
-    link.innerHTML = 'View public source mirror <span aria-hidden="true">↗</span>';
-    return link;
-  })());
-}
-
-const siteMap = document.querySelector('#site-map');
-if (siteMap) {
-  siteMap.replaceChildren(...primaryLinks.map(([href, label, description], index) => {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = new URL(href, siteRoot).href;
-    link.textContent = label;
-    const note = document.createElement('span');
-    note.textContent = description;
-    item.append(index + 1 + '. ', link, ' — ', note);
-    return item;
-  }));
-}
-
-if (footer) {
-  const currentPath = new URL(location.href).pathname;
-  for (const link of footer.querySelectorAll('a')) {
-    if (link.origin === location.origin && link.pathname === currentPath) {
-      link.setAttribute('aria-current', 'page');
+  menuButton.addEventListener('click', () => {
+    setMenu(!isOpen());
+    if (isOpen()) navigation.querySelector('a')?.focus();
+  });
+  header?.addEventListener('focusout', (event) => {
+    if (event instanceof FocusEvent && !header.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) {
+      setMenu(false);
+      menuButton.focus();
     }
-  }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !header?.contains(event.target)) setMenu(false);
+  });
+  const viewport = new ResizeObserver(() => {
+    if (!menuButton.getClientRects().length) setMenu(false);
+  });
+  viewport.observe(menuButton);
 }
 
-function closeNavigation({ returnFocus = false } = {}) {
-  if (!navigation?.classList.contains('open')) return;
-  navigation.classList.remove('open');
-  menuButton?.setAttribute('aria-expanded', 'false');
-  if (returnFocus) menuButton?.focus();
+const search = document.querySelector('.site-map-search');
+const searchInput = document.querySelector('#page-search');
+const resultStatus = search?.querySelector('[role="status"]');
+const entries = document.querySelectorAll('#site-map > li');
+
+if (search instanceof HTMLFormElement && searchInput instanceof HTMLInputElement && resultStatus) {
+  const query = searchInput;
+  const searchStatus = resultStatus;
+  function filterPages() {
+    const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const entry of entries) {
+      if (!(entry instanceof HTMLElement)) continue;
+      const text = (entry.textContent ?? '').toLowerCase();
+      entry.hidden = !terms.every((term) => text.includes(term));
+      if (!entry.hidden) count++;
+    }
+    searchStatus.textContent = count ? `${count} of ${entries.length} pages` : 'No matching pages. Try a different search.';
+  }
+
+  search.hidden = false;
+  search.addEventListener('submit', (event) => event.preventDefault());
+  search.addEventListener('input', filterPages);
+  search.addEventListener('reset', () => {
+    query.value = '';
+    filterPages();
+    query.focus();
+  });
+  filterPages();
 }
 
-menuButton?.addEventListener('click', () => {
-  const isOpen = navigation.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(isOpen));
-  if (isOpen) navigation.querySelector('a')?.focus();
-});
+const replay = document.querySelector('[data-terminal]');
+const transcript = replay?.querySelector('.terminal-output');
+const transcriptCode = transcript?.querySelector('code');
+const replayControl = replay?.querySelector('button');
 
-navigation?.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
-    closeNavigation();
-  }
-});
-
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeNavigation({ returnFocus: true });
-});
-
-document.addEventListener('pointerdown', (event) => {
-  if (!event.target.closest('.site-header')) closeNavigation();
-});
-
-mobileNavigation.addEventListener('change', (event) => {
-  if (!event.matches) closeNavigation();
-});
-
-const terminal = document.querySelector('[data-terminal]');
-if (terminal) {
-  const output = terminal.querySelector('.terminal-output');
-  const code = output.querySelector('code');
+if (replay && transcript && transcriptCode && replayControl) {
+  const terminal = replay;
+  const output = transcript;
+  const code = transcriptCode;
+  const button = replayControl;
   const lines = [...code.children];
-  const button = terminal.querySelector('button');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  /** @type {number | undefined} */
   let timer;
-  let playback;
+  let playback = session();
 
   // Type the commands, then print their recorded answers as a terminal would.
   function* session() {
@@ -118,13 +88,13 @@ if (terminal) {
       output.scrollTop = 0;
       for (const source of lines.slice(1)) {
         const line = source.cloneNode(false);
-        const prompt = source.querySelector('.prompt').cloneNode(true);
-        line.append(prompt);
+        const prompt = source.querySelector('.prompt')?.cloneNode(true);
+        if (prompt) line.appendChild(prompt);
         code.append(line);
         yield 550;
-        const text = source.querySelector('.prompt').nextSibling?.textContent.trimEnd() || '';
+        const text = source.querySelector('.prompt')?.nextSibling?.textContent?.trimEnd() || '';
         const typed = document.createTextNode('');
-        line.append(typed);
+        line.appendChild(typed);
         for (const character of text) {
           typed.appendData(character);
           yield 48;
@@ -132,7 +102,7 @@ if (terminal) {
         const answer = source.querySelector('.dim');
         if (answer) {
           yield 250;
-          line.append('\n', answer.cloneNode(true));
+          if (line instanceof Element) line.append('\n', answer.cloneNode(true));
           yield 1800;
         }
       }
@@ -143,9 +113,10 @@ if (terminal) {
   function advance() {
     const delay = playback.next().value;
     output.scrollTop = output.scrollHeight;
-    timer = setTimeout(advance, delay);
+    timer = window.setTimeout(advance, Number(delay));
   }
 
+  /** @param {boolean} playing */
   function setPlaying(playing) {
     clearTimeout(timer);
     terminal.classList.toggle('is-playing', playing);
@@ -167,4 +138,21 @@ if (terminal) {
   button.addEventListener('click', () => setPlaying(!terminal.classList.contains('is-playing')));
   motion.addEventListener('change', configureReplay);
   configureReplay();
+}
+
+const verificationCommand = document.querySelector('[data-verification-command]');
+const copyControl = document.querySelector('.verify-copy');
+const copyButton = copyControl?.querySelector('button');
+const copyStatus = copyControl?.querySelector('[role="status"]');
+
+if (copyControl instanceof HTMLElement && copyButton && copyStatus && verificationCommand && navigator.clipboard) {
+  copyControl.hidden = false;
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(verificationCommand.textContent ?? '');
+      copyStatus.textContent = 'Command copied.';
+    } catch {
+      copyStatus.textContent = 'Select the command to copy it manually.';
+    }
+  });
 }
