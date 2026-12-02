@@ -17,12 +17,12 @@
     <section class="page-hero">
       <p class="eyebrow">The case for Cix</p>
       <h1>Why run Cix?</h1>
-      <p>Cix runs container workloads on a dedicated host. Choose it when you want to manage applications, disks, network interfaces and infrastructure services through one host API.</p>
+      <p>Cix is a Linux OS for dedicated container hosts. Its control plane brings host configuration, workload operations and source builds behind one API. The CLI, dashboard and MCP clients all reach that control plane.</p>
     </section>
 
     <section class="editorial-lead">
-      <div><p class="section-index">The premise</p><h2>Linux already has the primitives.</h2></div>
-      <div><p>Namespaces isolate processes. Cgroups govern resources. Btrfs snapshots provide cheap image-derived roots. Rtnetlink configures the network. Device nodes connect workloads to hardware. Cix builds a coherent operating system around those mechanisms instead of replacing their semantics with an opaque control layer.</p></div>
+      <div><p class="section-index">The premise</p><h2>One control plane from boot to workload.</h2></div>
+      <div><p>The Linux kernel starts <code>cixd</code> as the host’s PID 1. Within each workload container, <code>cix-init</code> is PID 1 and supervises its declared services. The host daemon owns the management operations for containers, networking, storage, packages and host updates. It also serves those eligible operations directly as typed MCP tools, with the same handlers and permission checks as REST. <a href="architecture.html#control">See how the control plane works →</a></p></div>
     </section>
 
     <section class="argument-grid">

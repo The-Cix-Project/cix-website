@@ -25,10 +25,10 @@
       <div class="hero-copy">
         <p class="eyebrow">Cix OS · Open source</p>
         <h1>A Linux OS for<br><span>container hosts.</span></h1>
-        <p class="hero-lede">Install Cix on a dedicated machine or VM. Run your applications in containers. Use the web dashboard, CLI or REST API to manage their networks, storage and hardware.</p>
+        <p class="hero-lede">Cix brings workloads, networking, storage and source builds under one host control plane. Use it from the CLI or dashboard, automate it over REST, or give an AI agent access through native MCP.</p>
         <div class="actions">
           <a class="button primary" href="get.html">Download Cix <img src="assets/icons/arrow-right.svg" alt=""></a>
-          <a class="button secondary" href="getting-started.html">Run your first container</a>
+          <a class="button secondary" href="architecture.html">See how Cix works</a>
         </div>
       </div>
       <div class="system-window" data-terminal>
@@ -112,14 +112,15 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
 
     <section class="agent-record" aria-labelledby="native-mcp-title">
       <div>
-        <p class="eyebrow"><span class="live-dot"></span> Native MCP · AI agents on Cix</p>
-        <h2 id="native-mcp-title">Ask your agent to deploy a service.</h2>
-        <p>Cix gives an authorised agent tools to build the software, provision its storage and network, and check the running workload. The host checks each call against the agent’s LDAP permissions.</p>
+        <p class="eyebrow"><span class="live-dot"></span> Inside the control plane</p>
+        <h2 id="native-mcp-title">The daemon that boots the host serves the API.</h2>
+        <p>Linux starts <code>cixd</code> as host PID 1. It manages the machine and serves REST and MCP. Inside each container, <code>cix-init</code> supervises the declared services. An authorised agent can use that control plane to build software, provision resources, and deploy a service.</p>
         <a href="agents.html">Follow a deployment from recipe to readiness →</a>
       </div>
       <dl>
-        <div><dt>Apply the deployment</dt><dd><code>applyDeployment</code></dd></div>
-        <div><dt>Inspect readiness</dt><dd><code>getContainer</code></dd></div>
+        <div><dt>Host PID 1 and API</dt><dd><code>cixd</code></dd></div>
+        <div><dt>Container PID 1 and service supervisor</dt><dd><code>cix-init</code></dd></div>
+        <div><dt>Clients of the host control plane</dt><dd>REST · MCP</dd></div>
       </dl>
     </section>
 
@@ -158,6 +159,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
         <h2>Update the OS while your containers run.</h2>
         <p>Cix stages an updated system image in the inactive boot slot. When the kernel stays the same, the new control plane can take over running containers. Reconnect management clients after the switch. A kernel change requires a reboot.</p>
         <a class="text-link" href="operate.html">Plan a host update →</a>
+        <p>In a recorded same-kernel upgrade, the host built release 697 and switched to it while all 14 containers kept running. <a class="text-link" href="proof.html#release-run">See the build and handover →</a></p>
       </div>
     </section>
     <section class="source-path" id="build-system">

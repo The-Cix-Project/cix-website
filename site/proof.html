@@ -37,6 +37,7 @@
       <div>
         <h3>The read-only identity</h3><p>Using <code>cix-agent</code>’s app password, a container listing succeeded. A DNS record creation was refused because the identity lacked <code>services:write</code>. Both calls appeared in the audit log. <a href="https://github.com/The-Cix-Project/cix/commit/a46b169d589b9120d028f5a1654d90ab4cf183b3">Inspect the refusal ↗</a></p>
         <h3>The identity with write access</h3><p>In a separate run, <code>cix-agent-full</code> created, updated and deleted a DNS record through MCP. The audit recorded HTTP 201, 200 and 204 respectively. The permission covers service writes, including DNS servers as well as records. <a href="https://github.com/The-Cix-Project/cix/commit/aa99eb1f204049ce252d5daf0f0ead26cad250d3">Inspect the three writes ↗</a></p>
+        <h3>Build diagnostics through MCP</h3><p>In another check, Cix returned a build log and a container file through MCP. Both matched the REST responses byte for byte after decoding. <a href="https://github.com/The-Cix-Project/cix/commit/7d9923f683c40c23983af0f43033f8216a3aa20e">Inspect the recorded reads ↗</a></p>
         <a class="text-link" href="api.html#native-mcp">See how Cix checks a tool call →</a>
       </div>
     </section>

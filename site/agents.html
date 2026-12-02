@@ -9,12 +9,12 @@
     <section class="page-hero architecture-hero">
       <p class="eyebrow">AI agents on Cix</p>
       <h1>Give your agent a service to run.</h1>
-      <p>On a configured Cix host, your agent can take a service from a package recipe to a running container and check whether it is ready. You choose its LDAP permissions. Cix serves the tools through the Model Context Protocol (MCP), so you can delegate the work without walking through the dashboard or signing into the host.</p>
+      <p>Cix exposes its own host operations through the Model Context Protocol (MCP). The agent reaches the same handlers as REST clients, with permissions set by its LDAP groups. On a configured host, that lets it take a service from a package recipe to a running container and check whether it is ready.</p>
       <div class="hero-actions"><a class="button primary" href="#workflow">Follow a deployment <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="#connect">Connect an agent</a></div>
     </section>
 
     <section class="verification-section" id="workflow">
-      <div><p class="section-index">A deployment example</p><h2>“Bring up the service and tell me when it’s ready.”</h2></div>
+      <div><p class="section-index">Worked example</p><h2>“Bring up the service and tell me when it’s ready.”</h2></div>
       <div>
         <h3>Build the software on Cix.</h3>
         <p>With a writable recipe source configured, an agent can submit a package recipe with <code>commitPkgRecipe</code>, check that the commit succeeded and request installation into a workload image with <code>pkgInstall</code>. Cix builds the package from source when it needs a new artefact. The agent can follow progress through <code>getPipeline</code>.</p>
@@ -22,6 +22,7 @@
         <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, wait for the commit to succeed and call <code>applyDeployment</code> to run that definition.</p>
         <h3>Check what actually came up.</h3>
         <p>If the declared image still needs building, Cix can queue the build and continue the deployment once the image is ready. The agent can read the resulting container with <code>getContainer</code> and report the outcome of its configured readiness probe. <a href="operate.html#roll-groups">See how Cix uses readiness during a rollout →</a></p>
+        <p><a href="proof.html#agent-runs">Inspect recorded MCP calls and permission checks →</a></p>
       </div>
     </section>
 
