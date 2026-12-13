@@ -19,10 +19,19 @@
         <h3>Build the software on Cix.</h3>
         <p>With a writable recipe source configured, an agent can submit a package recipe with <code>commitPkgRecipe</code>, check that the commit succeeded and request installation into a workload image with <code>pkgInstall</code>. Cix builds the package from source when it needs a new artefact. The agent can follow progress through <code>getPipeline</code>.</p>
         <h3>Give the service a place to run.</h3>
-        <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, wait for the commit to succeed and call <code>applyDeployment</code> to run that definition.</p>
+        <p>If it needs a private network or a persistent volume, the agent can create them with <code>createNetwork</code> and <code>createVolume</code> when its role permits. It can then commit a versioned deployment to the site’s writable repository, check the commit result with <code>getPkgRecipeCommit</code> and call <code>applyDeployment</code> after it succeeds to run that definition.</p>
         <h3>Check what actually came up.</h3>
-        <p>If the declared image still needs building, Cix can queue the build and continue the deployment once the image is ready. The agent can read the resulting container with <code>getContainer</code> and report the outcome of its configured readiness probe. <a href="operate.html#roll-groups">See how Cix uses readiness during a rollout →</a></p>
+        <p>For a first deployment, Cix can queue a missing image build and continue once the image is ready. The agent can read the resulting container with <code>getContainer</code> and report the outcome of its configured readiness probe. <a href="operate.html#roll-groups">See how Cix uses readiness during a rollout →</a></p>
         <p><a href="proof.html#agent-runs">Inspect recorded MCP calls and permission checks →</a></p>
+      </div>
+    </section>
+
+    <section class="editorial-lead" id="before-restart">
+      <div><p class="section-index">Preflight checks</p><h2>“What would we lose on restart?”</h2></div>
+      <div>
+        <p>An agent with <code>containers:read</code> can call <code>getContainerRootfsChanges</code> to compare a container with the image it started from. The result lists paths and changes outside mounted volumes, without returning file contents.</p>
+        <p>For example, Cix may have staged a web server’s configuration while the application saved uploads under its own directory. With the default ephemeral root, Cix recreates the configuration on restart. Uploads outside a volume would disappear.</p>
+        <p>The agent can flag that directory for migration before anyone restarts the service. If the report lacks a staging record, check the paths against the deployment first. An owner-only deployment requires an owner’s session for this inspection. <a href="operate.html#rootfs">Read the same report from the CLI →</a></p>
       </div>
     </section>
 
@@ -50,15 +59,15 @@
         <p>The standard <code>cix-agents</code> group grants MCP access and read permissions. In a recorded run, Cix let that credential list containers. When the same credential requested <code>createDnsRecord</code>, the host refused the call and logged the missing <code>services:write</code> permission. <a href="https://github.com/The-Cix-Project/cix/commit/a46b169d589b9120d028f5a1654d90ab4cf183b3">Inspect the read and refusal ↗</a></p>
         <h3>A service writer can make the change.</h3>
         <p>Use a separate LDAP identity with an additional group granting <code>services:write</code>. That permission covers the services area, including DNS servers as well as records. In a separate run, a write-enabled credential created, updated and deleted a DNS record through MCP. The host audit recorded all three results. <a href="https://github.com/The-Cix-Project/cix/commit/aa99eb1f204049ce252d5daf0f0ead26cad250d3">Inspect the three writes ↗</a></p>
-        <h3>You keep control of who gets access.</h3>
-        <p>A build role can grant <code>packages:write</code>, while a deployment role can grant <code>containers:write</code>. Cix offers each agent the tools its groups allow and checks permission again at execution. Even if a group grants identity administration, an agent’s app password cannot create users, change group permissions or issue new credentials. The same restriction applies over REST. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Read the credential rules ↗</a></p>
+        <h3>Keep sensitive services out of reach.</h3>
+        <p>A group can grant <code>packages:write</code> for builds or <code>containers:write</code> for deployments. Cix filters tool discovery and checks each call again. You can reserve a deployment for an owner’s login session even when an agent manages other workloads. <a href="trust.html#owner-only">See how owner-only deployments work →</a></p>
       </div>
     </section>
 
     <section class="boundaries-section" id="connect">
       <div><p class="section-index">First connection</p><h2>Start with read access.</h2><p>MCP is off by default. Use an MCP client that supports HTTP and can trust your host’s TLS certificate.</p><a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/mcp.md">Follow the setup commands →</a></div>
       <ul>
-        <li><strong>Enable the gateway</strong><span>Check <code>cixctl mcp show</code>, then use <code>cixctl mcp on</code> when you are ready to accept connections.</span></li>
+        <li><strong>Enable the gateway</strong><span>Check <code>cixctl mcp show</code>, then use <code>cixctl mcp set --enabled=true</code> when you are ready to accept connections.</span></li>
         <li><strong>Connect as the agent</strong><span>Create a directory user in <code>cix-agents</code> and issue it a named app password. Configure the client to trust the platform CA and send that credential over HTTPS to <code>/v1/mcp</code> on the host.</span></li>
         <li><strong>Ask which containers are running</strong><span>Have the client discover its tools and call <code>listContainers</code>. On the host, <code>cixctl logs --source=audit</code> shows the agent identity, credential name, tool and result. A permission refusal names the missing grant.</span></li>
         <li><strong>End access for one client</strong><span>Revoke its named app password when you retire the integration. Other clients with their own credentials can keep working.</span></li>

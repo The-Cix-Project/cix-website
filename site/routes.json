@@ -23,32 +23,32 @@
     {
       "href": "trust.html",
       "label": "Trust and limits",
-      "description": "Review agent permissions, isolation and release integrity."
+      "description": "Reserve owner-only deployments, limit app passwords and verify installation media."
     },
     {
       "href": "operate.html",
       "label": "Operate",
-      "description": "Plan host upgrades, workload restarts and persistent state."
+      "description": "Inspect rootfs changes before a restart, roll out images and plan host upgrades."
     },
     {
       "href": "api.html",
       "label": "API",
-      "description": "Use REST or native MCP with directory-backed permissions."
+      "description": "Check REST and MCP permissions, compare configurations and apply deployments."
     },
     {
       "href": "agents.html",
       "label": "AI agents",
-      "description": "Build, deploy and debug a service through native MCP with agent-specific permissions."
+      "description": "Build, deploy and debug services through MCP. Check what a restart would erase."
     },
     {
       "href": "build.html",
       "label": "Build",
-      "description": "Follow package outputs into the root image and boot slot."
+      "description": "Follow a package upgrade through its dependencies, image and boot slot."
     },
     {
       "href": "resources.html",
       "label": "Resources",
-      "description": "Assign hardware, place volumes and adopt an existing filesystem."
+      "description": "Assign hardware, track disks by UUID and choose persistent volumes."
     },
     {
       "href": "why.html",
@@ -63,7 +63,7 @@
     {
       "href": "services.html",
       "label": "Services",
-      "description": "Run directory, DNS, DHCP and time services in containers."
+      "description": "Manage LDAP login rules, DNS aliases and reverse lookups, DHCP and time services."
     },
     {
       "href": "status.html",
@@ -73,7 +73,7 @@
     {
       "href": "proof.html",
       "label": "Engineering notes",
-      "description": "Inspect a host upgrade, agent permissions and a dashboard capture."
+      "description": "Inspect a host upgrade, an image change and recorded MCP permission checks."
     },
     {
       "href": "contribute.html",

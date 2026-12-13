@@ -1,6 +1,6 @@
 # API/UI inventory
 
-Reviewed against Cix source commit `3a7d5fda` on 2026-09-26.
+Reviewed against Cix source commit `4dbca2e4` on 2026-12-13.
 
 This repository is a static orientation and proof layer. It does not implement a
 Cix API client, proxy API responses, or duplicate OpenAPI schemas. The deployed
@@ -16,35 +16,29 @@ actual Cix dashboard lives in the Cix repository.
 | `site/release.json` | Checked-in fallback and production-generated version, artefact names, checksums, active and retired release-key filenames | Artefact bytes or signature verification |
 | Cix source repository | OpenAPI, API behaviour, dashboard, CLI, tests, roadmap, and ADRs | Website presentation |
 
-## Endpoint labels
+## API references
 
-The website currently labels only these API resources. Each label is an
-orientation hint, not a schema claim; the linked OpenAPI contract is authoritative.
+The [Cix OpenAPI contract](https://github.com/The-Cix-Project/cix/blob/master/docs/api/openapi.yaml)
+owns route names, verbs, permissions and MCP exposure. Check references in the
+following pages directly against the contract for the installer tag and the
+reviewed Cix revision. Keep version-specific behaviour labelled.
 
-| Website surface | Label | OpenAPI path |
-| --- | --- | --- |
-| Homepage resource model | Containers | `/v1/containers` |
-| Homepage resource model | Networks | `/v1/networks` |
-| Homepage resource model | Devices | `/v1/devices` |
-| Homepage resource model | Software | `/v1/pkg` |
-| Resources page | Storage | `/v1/storage-roles` |
-| Services page | LDAP users | `/v1/ldap/users` |
-| Services page | DNS records | `/v1/dns/records` |
-| Services page | DHCP | `/v1/dhcp` |
-| Services page | NTP | `/v1/system/ntp` |
-| Services page | Syslog targets | `/v1/syslog/targets` |
-| Services page | PKI | `/v1/pki/ca`, `/v1/pki/intermediate`, `/v1/pki/certs`, `/v1/pki/certs/{name}`, `/v1/pki/export`, `/v1/pki/import`, `/v1/pki/reset` |
-| API page | Configuration document | `/v1/config`, `/v1/config/diff` |
-| API page | Management address | `/v1/system/management-address` |
-| Resources page | Volume usage | `/v1/volumes/{name}/usage` |
+| Page | What to verify |
+| --- | --- |
+| [API](../site/api.html) | Configuration comparison and apply, LDAP partial edits, deployment commits and status polling |
+| [Agents](../site/agents.html) | Each named tool has `x-cix-mcp: tool` and its required permissions match the workflow |
+| [Trust](../site/trust.html) | Credential and owner restrictions in the daemon, in addition to the operation permission |
+| [Operate](../site/operate.html) | Root filesystem comparison, restart behaviour and deployment preconditions |
+| [Resources](../site/resources.html) | Disk discovery, storage roles, device policy and volume options |
+| [Services](../site/services.html) | Directory, DNS, DHCP, time, logs and certificate resources |
+| [Build](../site/build.html) | Boot identity and package installation semantics |
 
-The product-proof page is a recorded workflow, not a live API call. Its
-`GET /v1/system/site` and `PUT /v1/system/site` examples remain pinned to the
-capture revision documented on the page.
+The [engineering records](../site/proof.html) and the homepage terminal retain
+their original build context. The replay is a static transcript. It makes no
+requests to a Cix host.
 
-## Diagnostic rule
+## Release checks
 
-The only fetch performed by this site loads `release.json`. A failed manifest
-load keeps safe fallback download links but logs a namespaced warning in the
-browser console, so a remote browser session can distinguish a manifest failure
-from a broken page or cache endpoint.
+The updater renders installer details into the download and trust pages at
+deployment. Check the served HTML against `release.json` and the site commit
+against `build.json`. The browser does not fetch a manifest to fill in the pages.

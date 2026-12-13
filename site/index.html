@@ -118,7 +118,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
       <div>
         <p class="eyebrow">Inside the control plane</p>
         <h2 id="native-mcp-title">The daemon that boots the host serves the API.</h2>
-        <p>Linux starts <code>cixd</code> as host PID 1. It manages the machine and serves REST and MCP. Inside each container, <code>cix-init</code> supervises the declared services. An authorised agent can use that control plane to build software, provision resources, and deploy a service.</p>
+        <p>Linux starts <code>cixd</code> as host PID 1. It manages the machine and serves REST and MCP. Inside each container, <code>cix-init</code> supervises the declared services. An agent can build and deploy a service through MCP while you reserve other deployments for an <a href="trust.html#owner-only">owner’s login session</a>.</p>
         <a href="agents.html">Follow a deployment from recipe to readiness →</a>
       </div>
       <dl>
@@ -136,7 +136,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
       <div class="resource-grid">
         <article><img src="assets/icons/container.svg" alt=""><h3>Run an application</h3><p>Declare the services a container runs. For a redundant pair, update the standby first and require a readiness check before the primary follows. <a href="operate.html#roll-groups">Configure rolling updates.</a></p></article>
         <article><img src="assets/icons/network.svg" alt=""><h3>Connect it to your network</h3><p>Attach a container to a bridge or give it a physical interface. Configure addresses, routes and VLANs through the host API.</p></article>
-        <article><img src="assets/icons/disk.svg" alt=""><h3>Keep data across updates</h3><p>Mount a persistent volume for application data. When an update replaces the container root, the data stays on the volume.</p></article>
+        <article><img src="assets/icons/disk.svg" alt=""><h3>Keep data across updates</h3><p>By default, each start gives a container a fresh root. Put application data on a volume and <a href="operate.html#rootfs">check what a restart would erase</a>.</p></article>
         <article><img src="assets/icons/hardware.svg" alt=""><h3>Assign a physical device</h3><p>Grant a workload access to a supported device, such as a USB radio. Use a named mapping when the deployment needs to refer to the same hardware again.</p></article>
       </div>
     </section>
@@ -145,7 +145,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
       <div class="service-model-copy">
         <p class="section-index">Network services</p>
         <h2 id="service-model-title">Keep your DNS records when you replace a server.</h2>
-        <p>Manage DNS records in Cix. The host supplies them to registered dnsmasq containers, which answer queries on your network. Replacing a provider leaves the records on the host.</p>
+        <p>Keep addresses and aliases on the Cix host. Choose which name a reverse lookup returns. Registered dnsmasq containers answer queries, so replacing a DNS server leaves the records in place.</p>
         <a class="button secondary" href="services.html">Configure network services <img src="assets/icons/arrow-right.svg" alt=""></a>
       </div>
       <div class="service-model-flow" aria-label="How a DNS record reaches clients">
@@ -169,7 +169,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
     <section class="source-path" id="build-system">
       <div class="build-heading">
         <div><p class="section-index">Building from source</p><h2>Build your images on a Cix host.</h2></div>
-        <div class="self-host-proof"><strong>From package recipe to installer</strong><span>Choose the package outputs your image needs. Cix can reuse verified artefacts or compile supported recipes in build containers. The same system can build the control plane, kernel and installer ISO.</span><a href="build.html">Build packages and images →</a></div>
+        <div class="self-host-proof"><strong>From package recipe to installer</strong><span>Cix can reuse verified artefacts or compile packages from source. An install publishes the package and its dependencies together. If the build fails, the image stays on its previous version.</span><a href="build.html#package-install">Build packages and images →</a></div>
       </div>
     </section>
     <section class="status" id="status">

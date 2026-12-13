@@ -4,6 +4,9 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Reviewed 113 Cix commits from `7f4a4d30` through `4dbca2e4`. Updated the agent, trust and API guides for owner-only deployments, directory delegation, configuration review and current commands and routes.
+- Added restart checks, disk recovery, DNS aliases and reverse lookup selection, LDAP login rules, package installation guarantees and image-change evidence. Refreshed the installer fallback to signed build 776 and labelled the deployment image change introduced in 777.
+
 - Added AI agents on Cix, covering typed host tools, role-scoped access, audit records and first connection through the native MCP gateway.
 
 - Reviewed Cix from `cf235cbf` through `7f4a4d30`. Updated the operator, API, service, hardware, build and first-use guides for site-owned deployment repositories, ordered image rolls, required readiness probes, certificate aliases, USB mode switching, kernel device support and complete package seeds.
