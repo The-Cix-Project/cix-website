@@ -64,3 +64,27 @@ python3 tools/dev-server.py --host 0.0.0.0 --port 8765
 ```
 
 This intentionally remains a development server and must not be exposed as the production TLS endpoint.
+
+### Checking signed media
+
+The routine refresh checks the signature file’s key ID and release comment
+against the site’s pinned metadata. These are consistency checks. To verify
+the actual ISO, install Minisign and run the updater against a temporary copy
+of the site from the website repository root.
+
+```sh
+work=$(mktemp -d)
+cp -R site "$work/site"
+tools/update-release.sh --verify-iso \
+  --latest-iso=../cix-cache/tools/latest-iso.sh \
+  --output="$work/site/release.json"
+```
+
+This checks the size and SHA-256 of the downloaded ISO and runs Minisign
+with the public key pinned in the website repository before writing the
+manifest. Confirm the trusted comment names the intended release. If the
+cache still lists the previous release, the check applies only to that image.
+
+On rotation, obtain the new public key independently from the Cix repository.
+Keep older keys available at their original URLs. The manifest uses the
+eight ID bytes in file order, as documented in the Cix key record.

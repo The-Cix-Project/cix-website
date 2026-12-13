@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+import base64
 import sys
 import subprocess
 import json
@@ -48,7 +49,7 @@ else:
         missing = required - release.keys()
         if missing: errors.append(f"site/release.json: missing fields {sorted(missing)}")
         for page in PAGES:
-            for field, value in re.findall(r'data-release="(series|channel)">([^<]*)', page.read_text(encoding="utf-8")):
+            for field, value in re.findall(r'data-release="(\w+)">([^<]*)', page.read_text(encoding="utf-8")):
                 if not value or value != release.get(field):
                     errors.append(f"{page.name}: {field} does not match site/release.json")
         for key in ("iso_sha256", "signature_sha256"):
@@ -59,6 +60,14 @@ else:
             name = release.get(key)
             if name and not (ROOT / name).exists(): errors.append(f"site/release.json: {key} names {name}, which is not deployed in site/")
         if release.get("release_key") == release.get("retired_key"): errors.append("site/release.json: release_key and retired_key must differ")
+        key_file = ROOT / release.get("release_key", "")
+        if key_file.is_file():
+            try:
+                packet = base64.b64decode(key_file.read_bytes().splitlines()[1], validate=True)
+                if len(packet) != 42 or packet[:2] != b"Ed" or packet[2:10].hex() != release.get("release_key_id"):
+                    errors.append("site/release.json: key ID does not match the Minisign public key")
+            except (ValueError, IndexError):
+                errors.append(f"{key_file.name}: invalid Minisign public key")
         iso = release.get("iso", "")
         identity = re.fullmatch(r"cix-installer-(.+)-(\d+)-x86_64\.iso", iso)
         if not identity:
@@ -72,9 +81,16 @@ else:
         if release.get("signature") != iso + ".minisig":
             errors.append("site/release.json: signature must be the detached signature for iso")
         get_page = (ROOT / "get.html").read_text(encoding="utf-8")
-        if release.get("iso") and release["iso"] not in get_page:
-            errors.append("site/get.html: static installer name does not match site/release.json")
-        for key in ("architecture", "image_size", "environment"):
+        key_name = release.get("release_key")
+        command = re.search(r"<code data-verification-command>(.*?)</code>", get_page, re.S)
+        if not command or command[1].replace("\\\n", "").split() != ["minisign", "-Vm", iso, "-p", key_name]:
+            errors.append("site/get.html: verification command does not match the ISO and public key")
+        if f'data-release-key-file href="{key_name}"' not in get_page:
+            errors.append("site/get.html: wrong public key download")
+        for field in ("iso", "signature"):
+            if f'data-release-link="{field}" href="https://cache.cix.world/{release.get(field)}"' not in get_page:
+                errors.append(f"site/get.html: wrong {field} download")
+        for key in ("architecture", "image_size", "environment", "release_key", "release_key_id"):
             expected = f'data-release="{key}">{release.get(key)}'
             if expected not in get_page:
                 errors.append(f"site/get.html: static {key} does not match site/release.json")

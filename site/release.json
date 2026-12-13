@@ -10,8 +10,8 @@
   "signature": "cix-installer-0.2.57-776-x86_64.iso.minisig",
   "iso_sha256": "3b16fadd5f53f3d82a9abb241ca93532f54baa005c1ed08e3167d278ad3407ad",
   "signature_sha256": "3805a746cd60d86c59c8183b75d09c37eb3475ba70f22ae824ad01d25c7cabf6",
-  "release_key": "cix-release-2026-09.pub",
-  "release_key_id": "0b19db46b2b6db6c",
-  "retired_key": "cix-release.pub",
-  "retired_key_since": "2026-09-06"
+  "release_key": "cix-release-2026-11.pub",
+  "release_key_id": "d5bcc1724f77a9fa",
+  "retired_key": "cix-release-2026-09.pub",
+  "retired_key_since": "2026-11-22"
 }

@@ -3,17 +3,20 @@ set -eu
 
 # Refresh the website manifest from the Cix Cache selector. The cache
 # repository owns selection and signing policy; this wrapper adds the
-# website's key metadata and hashes the detached signature.
+# website's key metadata and checks the signature header. Pass --verify-iso
+# to download the full image and verify it with the pinned key and Minisign.
 
 LATEST_ISO="${LATEST_ISO:-}"
 CACHE_BASE="${CACHE_BASE:-https://cache.cix.world}"
 OUTPUT="${OUTPUT:-}"
+VERIFY_ISO=no
 
 for arg in "$@"; do
 	case "$arg" in
 		--latest-iso=*) LATEST_ISO=${arg#*=} ;;
 		--cache-base=*) CACHE_BASE=${arg#*=} ;;
 		--output=*) OUTPUT=${arg#*=} ;;
+		--verify-iso) VERIFY_ISO=yes ;;
 		*) echo "update-release: unknown option: $arg" >&2; exit 2 ;;
 	esac
 done
@@ -29,13 +32,16 @@ trap 'rm -rf "$work"' EXIT INT TERM
 
 "$LATEST_ISO" --base="$CACHE_BASE" --arch=x86_64 --format=json > "$work/latest.json"
 
-python3 - "$work/latest.json" "$OUTPUT" "$CACHE_BASE" "$work/release.json" <<'PY'
+python3 - "$work/latest.json" "$OUTPUT" "$VERIFY_ISO" "$work/release.json" <<'PY'
+import base64
 import hashlib
 import json
+from pathlib import Path
+import subprocess
 import sys
 from urllib.request import Request, urlopen
 
-latest_path, old_path, _base, out_path = sys.argv[1:]
+latest_path, old_path, verify_iso, out_path = sys.argv[1:]
 with open(latest_path, encoding="utf-8") as stream:
     installers = json.load(stream)["installers"]
 if len(installers) != 1:
@@ -51,12 +57,41 @@ if name != expected_name:
         "update-release: cache identity disagrees with ISO name: "
         "%s != %s" % (name, expected_name)
     )
-request = Request(installer["signature_url"], headers={"User-Agent": "cix-website-release-updater/1"})
-with urlopen(request, timeout=30) as response:
-    signature_sha256 = hashlib.sha256(response.read()).hexdigest()
-
 with open(old_path, encoding="utf-8") as stream:
     release = json.load(stream)
+
+if installer["signature_name"] != name + ".minisig":
+    raise SystemExit("update-release: wrong signature filename")
+request = Request(installer["signature_url"], headers={"User-Agent": "cix-website-release-updater/1"})
+with urlopen(request, timeout=30) as response:
+    signature = response.read(8193)
+
+# Detect a key rotation or mismatched release before replacing the manifest.
+# These consistency checks alone cannot authenticate the downloaded image.
+lines = signature.splitlines()
+if len(signature) > 8192 or len(lines) != 4:
+    raise SystemExit("update-release: malformed Minisign signature")
+packet = base64.b64decode(lines[1], validate=True)
+if len(packet) != 74 or packet[2:10].hex() != release["release_key_id"]:
+    raise SystemExit("update-release: signature does not match the pinned release key ID")
+comment = f'cix installer iso, {installer["version"]}-{installer["release"]}'
+if lines[2] != b"trusted comment: " + comment.encode():
+    raise SystemExit("update-release: signature comment does not match installer version")
+
+if verify_iso == "yes":
+    key = Path(old_path).parent / release["release_key"]
+    iso = Path(out_path).parent / "installer.iso"
+    iso.with_suffix(".iso.minisig").write_bytes(signature)
+    subprocess.run(["curl", "-fsS", "--retry", "2", "--retry-all-errors", "--max-time", "300",
+                    "--output", str(iso), "--", installer["url"]], check=True)
+    digest = hashlib.sha256()
+    with iso.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    if digest.hexdigest() != installer["sha256"] or iso.stat().st_size != installer["bytes"]:
+        raise SystemExit("update-release: ISO size or SHA-256 mismatch")
+    subprocess.run(["minisign", "-Vm", str(iso), "-p", str(key)], check=True)
+
 release.update({
     "version": installer["version"],
     "release": str(installer["release"]),
@@ -66,7 +101,7 @@ release.update({
     "iso": name,
     "signature": installer["signature_name"],
     "iso_sha256": installer["sha256"],
-    "signature_sha256": signature_sha256,
+    "signature_sha256": hashlib.sha256(signature).hexdigest(),
 })
 
 with open(out_path, "w", encoding="utf-8") as stream:

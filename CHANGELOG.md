@@ -4,6 +4,8 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Corrected the installer verification command and public key after the November signing key rotation. Added signature metadata checks and an optional full ISO verification step.
+
 - Updated project status for the Cix 0.3 beta series. Installer details continue to follow signed media on Cix Cache.
 
 - Reviewed 113 Cix commits from `7f4a4d30` through `4dbca2e4`. Updated the agent, trust and API guides for owner-only deployments, directory delegation, configuration review and current commands and routes.
