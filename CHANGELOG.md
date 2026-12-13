@@ -4,6 +4,8 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Updated project status for the Cix 0.3 beta series. Installer details continue to follow signed media on Cix Cache.
+
 - Reviewed 113 Cix commits from `7f4a4d30` through `4dbca2e4`. Updated the agent, trust and API guides for owner-only deployments, directory delegation, configuration review and current commands and routes.
 - Added restart checks, disk recovery, DNS aliases and reverse lookup selection, LDAP login rules, package installation guarantees and image-change evidence. Refreshed the installer fallback to signed build 776 and labelled the deployment image change introduced in 777.
 

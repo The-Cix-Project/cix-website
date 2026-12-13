@@ -13,7 +13,7 @@ sudo ./deploy/install-vm.sh --domain=example.com
 ```
 
 It clones the public repository into a bare local mirror, validates each new
-commit with `scripts/check-site.py`, refreshes the Alpha installer manifest from
+commit with `scripts/check-site.py`, refreshes the signed installer manifest from
 the public Cix Cache using its `tools/latest-iso.sh` selector, switches the
 served `site/` directory atomically, installs a five-minute systemd update
 timer, and configures Caddy.
@@ -45,7 +45,7 @@ curl --fail --silent --show-error --location https://cix.example.org/status.html
 python3 scripts/check-site.py
 ```
 
-Deploy only after both checks pass. Record the deployed Git commit and verify `get.html`, `/download`, the Alpha marker, the detached signature, release key, source/API links, and the Cix Cache endpoint from a clean browser. The VM updater keeps `/download` pointed at the newest signed ISO. Do not publish LAN hostnames or private IP addresses; complete [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md) before public cutover.
+Deploy only after both checks pass. Record the deployed Git commit and verify `get.html`, `/download`, the project status, the detached signature, release key, source/API links, and the Cix Cache endpoint from a clean browser. The VM updater keeps `/download` pointed at the newest signed ISO. Do not publish LAN hostnames or private IP addresses; complete [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md) before public cutover.
 
 The updater also publishes `/build.json`, which identifies the website commit currently being served:
 
@@ -53,7 +53,7 @@ The updater also publishes `/build.json`, which identifies the website commit cu
 curl --fail --silent --show-error https://cix.example.org/build.json
 ```
 
-The Cix installer release in `/release.json` is separate: it is refreshed from Cix Cache and does not identify the website commit.
+In `site/release.json`, `series` and `channel` describe the project. The updater preserves both and refreshes the installer version, release and checksums from Cix Cache. The download page flags an installer from an earlier series until matching signed media is available.
 
 ## Local development
 

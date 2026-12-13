@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Check Cix OS installation requirements, hardware compatibility, workload isolation and maintenance windows for an alpha deployment."><meta property="og:type" content="website"><meta property="og:title" content="Project status — Cix"><meta property="og:description" content="Check Cix OS installation requirements, hardware compatibility, workload isolation and maintenance windows for an alpha deployment."><meta name="twitter:card" content="summary">
+<meta name="description" content="Check Cix OS installation requirements, hardware compatibility, workload isolation and maintenance windows. Review interface changes before upgrading."><meta property="og:type" content="website"><meta property="og:title" content="Project status — Cix"><meta property="og:description" content="Check Cix OS installation requirements, hardware compatibility, workload isolation and maintenance windows. Review interface changes before upgrading."><meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#0a0d0f"><title>Project status — Cix</title>
   <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=bd5bf66a0fd3">
 </head>
@@ -11,9 +11,9 @@
   <header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html" aria-current="page">Project status</a><a href="https://github.com/The-Cix-Project/cix" class="nav-cta">View source ↗</a></nav></header>
   <main id="main">
     <section class="page-hero">
-      <p class="eyebrow">Project status · Alpha</p>
+      <p class="eyebrow">Project status · Cix <span data-release="series">0.3</span> <span data-release="channel">beta</span></p>
       <h1>Will Cix fit your host?</h1>
-      <p>Cix targets individual x86-64 UEFI machines and VMs. Check the storage controller, network interface and isolation requirements for your workload before installing.</p>
+      <p>Cix runs on x86-64 UEFI machines and VMs. Its core features are complete and in production use on bare metal. CLI commands, flags and REST paths can still change between releases.</p>
       <div class="actions"><a class="button primary" href="try.html">Choose an evaluation target</a><a class="button secondary" href="resources.html">Check hardware and storage</a></div>
     </section>
 
@@ -21,7 +21,7 @@
       <div>
         <p class="section-index">Before you install</p>
         <h2>Check the machine and workload.</h2>
-        <p>Cix is an alpha release. Start with a spare machine or VM, keep console access, and back up the target disk. <a href="get.html#verify">Verify the installer.</a></p>
+        <p>Start with a spare machine or VM, keep console access, and back up the target disk. <a href="get.html#verify">Verify the installer.</a></p>
       </div>
       <ul>
         <li><strong>Boot and storage</strong><span>Use x86-64 UEFI firmware. For Proxmox, choose OVMF with Q35. Check your disk controller against the <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/installing.md">installation guide</a>.</span></li>
@@ -30,7 +30,7 @@
         <li><strong>Isolation and scale</strong><span>Workloads share one Linux kernel. Direct device grants give containers access to physical hardware. Cix manages an individual host and does not provide multi-host scheduling.</span></li>
         <li><strong>Container restarts</strong><span>By default, every start resets the container root to its image version. When upgrading from a release older than 0.2.57-771, <a href="operate.html#rootfs">check for application data outside volumes</a> before you restart workloads.</span></li>
         <li id="host-updates"><strong>Maintenance windows</strong><span>A same-kernel handover can preserve running containers. Plan for management connections to drop during the switch and for a reboot when the kernel changes. <a href="operate.html">Plan host and workload updates.</a></span></li>
-        <li><strong>Updating automation</strong><span>Some CLI commands and REST paths changed without aliases. Check <code>cixctl help</code> and the <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/cli-reference.md">CLI migration notes</a> before upgrading scripts. The path changes preserved MCP tool names.</span></li>
+        <li><strong>Updating automation</strong><span>Check the <a href="https://github.com/The-Cix-Project/cix/blob/master/CHANGELOG.md">release changelog</a> for breaking changes before upgrading. Old commands, flags and REST paths can disappear without aliases. Check scripts against <code>cixctl help</code> and the <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/cli-reference.md">CLI migration notes</a>.</span></li>
         <li id="agent-access"><strong>Automation access</strong><span>MCP starts disabled. Give each agent a directory identity and grant only the operations it needs. You can reserve sensitive deployments for <a href="trust.html#owner-only">owner sessions</a>. <a href="api.html#native-mcp">Review the permission model.</a></span></li>
         <li id="self-hosting"><strong>Source builds</strong><span>Current package builds use CPDL recipes executed by CBS. Use a signed installer to get started or <a href="build.html">build packages and images on a Cix host</a>.</span></li>
       </ul>

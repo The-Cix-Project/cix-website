@@ -58,7 +58,6 @@ with urlopen(request, timeout=30) as response:
 with open(old_path, encoding="utf-8") as stream:
     release = json.load(stream)
 release.update({
-    "channel": "alpha",
     "version": installer["version"],
     "release": str(installer["release"]),
     "architecture": "x86-64" if installer["arch"] == "x86_64" else installer["arch"],
@@ -92,13 +91,22 @@ def replace_static(path):
     with open(path, encoding="utf-8") as stream:
         text = stream.read()
 
-    for key in ("channel", "version", "release", "architecture", "image_size", "environment", "release_key", "release_key_id", "retired_key", "retired_key_since"):
+    original = text
+    if 'data-release="' not in text:
+        return
+
+    for key in ("series", "channel", "version", "release", "architecture", "image_size", "environment", "release_key", "release_key_id", "retired_key", "retired_key_since"):
         value = str(release[key])
         text = re.sub(
             r'(data-release="' + re.escape(key) + r'">)[^<]*',
             lambda match: match.group(1) + value,
             text,
         )
+
+    # The source tag can precede signed installation media.
+    same_series = release["version"].startswith(release["series"] + ".")
+    text = re.sub(r"data-previous-series(?: hidden)?>",
+                  "data-previous-series" + (" hidden" if same_series else "") + ">", text)
 
     def artifact(match):
         return release["signature"] if match.group(0).endswith(".minisig") else release["iso"]
@@ -118,15 +126,16 @@ def replace_static(path):
     text = re.sub(r'(data-release-key-file[^>]*href=")[^"]+', r'\1' + release["release_key"], text)
     text = re.sub(r'(data-retired-key-file[^>]*href=")[^"]+', r'\1' + release["retired_key"], text)
 
+    if text == original:
+        return
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as stream:
         stream.write(text)
     os.replace(temporary, path)
 
-for name in ("get.html", "trust.html"):
-    path = os.path.join(site_dir, name)
-    if os.path.exists(path):
-        replace_static(path)
+for name in os.listdir(site_dir):
+    if name.endswith(".html"):
+        replace_static(os.path.join(site_dir, name))
 PY
 
 # The production updater stores each archived website release under a directory

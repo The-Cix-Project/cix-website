@@ -44,9 +44,13 @@ if not manifest.exists():
 else:
     try:
         release = json.loads(manifest.read_text(encoding="utf-8"))
-        required = {"version", "release", "architecture", "image_size", "environment", "iso", "signature", "iso_sha256", "signature_sha256", "release_key", "release_key_id", "retired_key", "retired_key_since"}
+        required = {"series", "channel", "version", "release", "architecture", "image_size", "environment", "iso", "signature", "iso_sha256", "signature_sha256", "release_key", "release_key_id", "retired_key", "retired_key_since"}
         missing = required - release.keys()
         if missing: errors.append(f"site/release.json: missing fields {sorted(missing)}")
+        for page in PAGES:
+            for field, value in re.findall(r'data-release="(series|channel)">([^<]*)', page.read_text(encoding="utf-8")):
+                if not value or value != release.get(field):
+                    errors.append(f"{page.name}: {field} does not match site/release.json")
         for key in ("iso_sha256", "signature_sha256"):
             if key in release and not re.fullmatch(r"[0-9a-f]{64}", release[key]): errors.append(f"site/release.json: {key} must be a lowercase SHA-256")
         # A published key that is not deployed makes the verify command

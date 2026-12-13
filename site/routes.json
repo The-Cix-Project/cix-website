@@ -68,7 +68,7 @@
     {
       "href": "status.html",
       "label": "Project status",
-      "description": "Check installation requirements, compatibility and alpha limits."
+      "description": "Check installation requirements, hardware compatibility and upgrade risks."
     },
     {
       "href": "proof.html",

@@ -1,5 +1,6 @@
 {
-  "channel": "alpha",
+  "series": "0.3",
+  "channel": "beta",
   "version": "0.2.57",
   "release": "776",
   "architecture": "x86-64",
