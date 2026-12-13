@@ -37,7 +37,7 @@ def local_target(value):
 
 errors=[]
 if subprocess.run([sys.executable, str(REPO / "scripts/render-navigation.py"), "--check"]).returncode:
-    errors.append("Generated navigation is out of date")
+    errors.append("Generated navigation or asset versions are out of date")
 manifest = ROOT / "release.json"
 if not manifest.exists():
     errors.append("site/release.json: release manifest is missing")
@@ -113,8 +113,18 @@ for page in PAGES:
 for pattern, limit in (("*.css", MAX_CSS), ("*.js", MAX_JS)):
     for asset in ROOT.glob(pattern):
         if asset.stat().st_size > limit: errors.append(f"{asset.name}: exceeds {limit} byte budget")
+        if asset.suffix == ".css":
+            for ref in re.findall(r"""url\(\s*['"]?([^'")\s]+)""", asset.read_text(encoding="utf-8")):
+                target = local_target(ref)
+                if target and not target.is_file():
+                    errors.append(f"{asset.name}: missing local target {ref}")
 for asset in (ROOT / "assets").rglob("*"):
     if asset.is_file() and asset.stat().st_size > MAX_ASSET: errors.append(f"{asset.relative_to(ROOT)}: exceeds {MAX_ASSET} byte asset budget")
+    if asset.suffix == ".woff2":
+        if not asset.read_bytes().startswith(b"wOF2"):
+            errors.append(f"{asset.name}: invalid WOFF2 signature")
+        if not asset.with_name(asset.stem + "-OFL.txt").is_file():
+            errors.append(f"{asset.name}: missing font licence")
 
 # British -ise spelling across the site and this repository's own prose.
 # docs/brand/ is excluded: it is the owner's document, transcribed verbatim,

@@ -16,9 +16,11 @@ To make it reachable from another machine on the network:
 python3 tools/dev-server.py --host 0.0.0.0 --port 8080
 ```
 
-Edit `site/routes.json` to change shared navigation, then run
-`python3 scripts/render-navigation.py`. The site checker verifies the generated
-HTML. The deployment updater renders the download and trust pages from the
+Edit `site/routes.json` to change shared navigation. After editing the routes,
+`site/style.css` or `site/app.js`, run `python3 scripts/render-navigation.py`.
+It updates the navigation and derives asset versions from the shared files.
+Run `python3 scripts/check-site.py` to verify the generated HTML.
+The deployment updater renders the download and trust pages from the
 release manifest when it refreshes the installer.
 
 ## Deploy
@@ -42,4 +44,9 @@ Durable engineering trade-offs belong in a numbered ADR. Product behaviour remai
 
 - Product truth: Cix mission, roadmap, architecture, guides, ADRs, code, and OpenAPI contract.
 - Brand truth: `docs/brand/guideline.md` and the canonical SVG assets copied from Cix.
+- The terminal mark in `site/assets/brand/cix-terminal.svg` is an SVG export of
+  the Cix fastfetch artwork in the OS repository's `docs/brand/assets/cix-logo-ascii.txt`.
+- The local Latin variable fonts in `site/assets/fonts/` come from Fontsource
+  (`@fontsource-variable/inter` 5.3.2 and `@fontsource-variable/jetbrains-mono` 5.3.1).
+  Each font ships with its SIL Open Font Licence.
 - The supplied brand reference files remain under `docs/brand/` and are not deployment assets.

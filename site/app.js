@@ -65,35 +65,45 @@ if (search instanceof HTMLFormElement && searchInput instanceof HTMLInputElement
   filterPages();
 }
 
-const replay = document.querySelector('[data-terminal]');
-const transcript = replay?.querySelector('.terminal-output');
-const transcriptCode = transcript?.querySelector('code');
-const [replayControl, restartControl] = replay?.querySelectorAll('button') ?? [];
-
-if (replay && transcript && transcriptCode && replayControl && restartControl) {
-  const terminal = replay;
+/** @param {HTMLElement} terminal */
+function setupReplay(terminal) {
+  const transcript = terminal.querySelector('pre');
+  const content = transcript?.querySelector('code');
+  const controls = terminal.querySelector('.window-status');
+  const select = controls?.querySelector('select');
+  const [button, restart] = controls?.querySelectorAll('button') ?? [];
+  if (!transcript || !content || !(controls instanceof HTMLElement) || !select || !button || !restart) return;
   const output = transcript;
-  const code = transcriptCode;
-  const button = replayControl;
-  const lines = [...code.children];
+  const code = content;
+  const picker = select;
+  const lines = Array.from(code.children);
+  if (!lines.length) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   /** @type {number | undefined} */
   let timer;
-  let playback = session();
+  /** @type {Generator<number, void, unknown>} */
+  let playback;
+
+  /** @param {Element} line */
+  const command = line => line.querySelector('.prompt')?.nextSibling?.textContent?.trim() ?? '';
+  lines.forEach((line, index) => {
+    const name = command(line);
+    if (name) picker.add(new Option(name, String(index)));
+  });
 
   // Type the commands, then print their recorded answers as a terminal would.
-  function* session() {
+  function* session(start = 1) {
     while (true) {
       code.replaceChildren(lines[0].cloneNode(true));
       output.scrollTop = 0;
-      for (const source of lines.slice(1)) {
+      for (const source of lines.slice(start)) {
         const line = source.cloneNode(false);
         const prompt = source.querySelector('.prompt')?.cloneNode(true);
         if (prompt) line.appendChild(prompt);
         code.append(line);
         yield 220;
-        const text = source.querySelector('.prompt')?.nextSibling?.textContent?.trimEnd() || '';
-        const typed = document.createTextNode('');
+        const text = command(source);
+        const typed = document.createTextNode(' ');
         line.appendChild(typed);
         for (const character of text) {
           typed.appendData(character);
@@ -105,14 +115,15 @@ if (replay && transcript && transcriptCode && replayControl && restartControl) {
           const printed = answer.cloneNode(false);
           line.appendChild(document.createTextNode('\n'));
           line.appendChild(printed);
-          for (const row of (answer.textContent ?? '').split('\n')) {
-            printed.appendChild(document.createTextNode(row + '\n'));
+          for (const [index, row] of (answer.textContent ?? '').split('\n').entries()) {
+            printed.appendChild(document.createTextNode((index ? '\n' : '') + row));
             yield 55;
           }
           yield 950;
         }
       }
       yield 5000;
+      start = 1;
     }
   }
 
@@ -126,36 +137,47 @@ if (replay && transcript && transcriptCode && replayControl && restartControl) {
   function setPlaying(playing) {
     clearTimeout(timer);
     terminal.classList.toggle('is-playing', playing);
-    button.textContent = playing ? 'Pause replay' : 'Resume replay';
-    if (playing) advance();
-  }
-
-  function configureReplay() {
-    playback = session();
-    button.hidden = false;
-    restartControl.hidden = false;
-    setPlaying(!motion.matches);
-    if (motion.matches) {
-      button.textContent = 'Play replay';
-      code.replaceChildren(...lines);
-      output.scrollTop = 0;
+    button.textContent = playing ? 'Pause' : 'Resume';
+    if (playing) {
+      picker.selectedIndex = 0;
+      advance();
     }
   }
 
-  button.addEventListener('click', () => setPlaying(!terminal.classList.contains('is-playing')));
-  restartControl.addEventListener('click', () => {
+  function restartReplay() {
     playback = session();
     setPlaying(true);
+  }
+
+  // Read the original transcript at rest. Play starts at the requested command.
+  function showTranscript(index = 0) {
+    setPlaying(false);
+    button.textContent = 'Play';
+    code.replaceChildren(...lines);
+    picker.value = index ? String(index) : '';
+    output.scrollTop = lines[index].getBoundingClientRect().top - lines[0].getBoundingClientRect().top;
+    playback = session(index || 1);
+  }
+
+  const configureReplay = () => motion.matches ? showTranscript() : restartReplay();
+  const pause = () => {
+    if (terminal.classList.contains('is-playing')) setPlaying(false);
+  };
+  picker.addEventListener('change', () => showTranscript(Number(picker.value)));
+  button.addEventListener('click', () => setPlaying(!terminal.classList.contains('is-playing')));
+  restart.addEventListener('click', restartReplay);
+  output.addEventListener('wheel', pause, { passive: true });
+  output.addEventListener('touchmove', pause, { passive: true });
+  output.addEventListener('keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) pause();
   });
-  output.addEventListener('wheel', () => {
-    if (terminal.classList.contains('is-playing')) setPlaying(false);
-  }, { passive: true });
-  output.addEventListener('touchmove', () => {
-    if (terminal.classList.contains('is-playing')) setPlaying(false);
-  }, { passive: true });
   motion.addEventListener('change', configureReplay);
+  controls.hidden = false;
   configureReplay();
 }
+
+const replay = document.querySelector('[data-terminal]');
+if (replay instanceof HTMLElement) setupReplay(replay);
 
 const verificationCommand = document.querySelector('[data-verification-command]');
 const copyControl = document.querySelector('.verify-copy');

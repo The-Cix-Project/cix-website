@@ -1,4 +1,5 @@
 """Generate shared navigation from the route catalogue."""
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -9,10 +10,15 @@ ROOT = Path(__file__).resolve().parents[1] / "site"
 catalogue = json.loads((ROOT / "routes.json").read_text())
 pages = {page["href"]: page for page in catalogue["pages"]}
 source = catalogue["source"]
+versions = {name: sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+            for name in ("style.css", "app.js")}
 
 
 def render(path: Path, markup: str) -> str:
     prefix = "/" if path.name == "404.html" else ""
+    for asset, version in versions.items():
+        markup = re.sub(rf'((?:src|href)="/?{re.escape(asset)})(?:\?v=[^"]*)?"',
+                        rf'\1?v={version}"', markup)
 
     def link(href: str, label: str, *, current: bool = True, attrs: str = "") -> str:
         target = href if href.startswith("https://") else prefix + href
@@ -21,7 +27,7 @@ def render(path: Path, markup: str) -> str:
         return f'<a href="{escape(target)}"{attrs}>{escape(label)}</a>'
 
     header = [link(href, pages[href]["label"]) for href in catalogue["header"]]
-    header.append(link(source, "View public source mirror ↗", attrs=' class="nav-cta"'))
+    header.append(link(source, "View source ↗", attrs=' class="nav-cta"'))
     markup = re.sub(r'(<nav id="site-nav"[^>]*>).*?(</nav>)',
                     lambda match: match[1] + "".join(header) + match[2], markup, flags=re.S)
 
@@ -71,7 +77,7 @@ def main() -> int:
             else:
                 path.write_text(rendered)
     if stale:
-        print("Regenerate navigation for " + ", ".join(stale), file=sys.stderr)
+        print("Regenerate navigation and asset versions for " + ", ".join(stale), file=sys.stderr)
     return int(bool(stale))
 
 
