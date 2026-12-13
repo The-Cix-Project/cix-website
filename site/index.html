@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0d0f">
   <title>Cix OS — Linux for container hosts</title>
   <link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=section-rhythm">
+  <link rel="stylesheet" href="style.css?v=host-record">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,21 +24,29 @@
     <section class="hero" id="top">
       <div class="hero-copy">
         <p class="eyebrow">Cix OS · Open source</p>
-        <h1>A Linux OS for<br><span>container hosts.</span></h1>
+        <h1>A Linux OS for container hosts.</h1>
         <p class="hero-lede">Cix brings workloads, networking, storage and source builds under one host control plane. Use it from the CLI or dashboard, automate it over REST, or give an AI agent access through native MCP.</p>
         <div class="actions">
           <a class="button primary" href="get.html">Download Cix <img src="assets/icons/arrow-right.svg" alt=""></a>
           <a class="button secondary" href="architecture.html">See how Cix works</a>
         </div>
       </div>
+    </section>
+
+    <section class="host-record" aria-labelledby="host-record-title">
+      <div class="host-record-heading">
+        <h2 id="host-record-title">Inspect a Cix host</h2>
+        <a href="proof.html#release-run">Read the recorded upgrade →</a>
+      </div>
       <div class="system-window" data-terminal>
-        <div class="window-bar"><span></span><span></span><span></span><b>cixctl / control plane</b></div>
+        <div class="terminal-toolbar">
+          <span>cixctl <small>Historical session</small></span>
+          <label hidden>Jump to command <select></select></label>
+        </div>
         <pre class="terminal-output" tabindex="0" aria-label="Representative Cix command session output" aria-live="off"><code><span class="terminal-line"><span class="dim">Cix — Systems, directly.
 (c) The Cix Project — GPL-3.0-or-later
 
-host   cix 0.2.57-618 · slot a · kernel selected by policy
-
-Type a command, "help", or "exit".</span></span>
+host   cix 0.2.57-618 · slot a · kernel selected by policy</span></span>
 <span class="terminal-line"><span class="prompt">cix.internal&gt;</span> boot
 <span class="dim">build:       0.2.57-618
 slot:        a
@@ -106,13 +114,13 @@ signature=present</span></span>
 <span class="dim">refresh-upstreams  pkg.refresh-upstreams  every 6h  ok
 recipe-sync        pkg.sync               every 6h  ok</span></span>
 <span class="terminal-line"><span class="prompt">cix.internal&gt;</span></span></code></pre>
-        <div class="window-status"><span><i aria-hidden="true"></i>Session replay · build 618</span><button type="button" hidden>Play replay</button><button type="button" hidden>Restart</button></div>
+        <div class="window-status"><span>Session replay · build 618</span><button type="button" hidden>Play replay</button><button type="button" hidden>Restart</button></div>
       </div>
     </section>
 
     <section class="agent-record" aria-labelledby="native-mcp-title">
       <div>
-        <p class="eyebrow"><span class="live-dot"></span> Inside the control plane</p>
+        <p class="eyebrow">Inside the control plane</p>
         <h2 id="native-mcp-title">The daemon that boots the host serves the API.</h2>
         <p>Linux starts <code>cixd</code> as host PID 1. It manages the machine and serves REST and MCP. Inside each container, <code>cix-init</code> supervises the declared services. An authorised agent can use that control plane to build software, provision resources, and deploy a service.</p>
         <a href="agents.html">Follow a deployment from recipe to readiness →</a>
@@ -227,6 +235,6 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
       </ul>
     </div>
   </footer>
-  <script src="app.js?v=terminal-controls"></script>
+  <script src="app.js?v=host-record"></script>
 </body>
 </html>

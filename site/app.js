@@ -68,6 +68,7 @@ if (search instanceof HTMLFormElement && searchInput instanceof HTMLInputElement
 const replay = document.querySelector('[data-terminal]');
 const transcript = replay?.querySelector('.terminal-output');
 const transcriptCode = transcript?.querySelector('code');
+const commandPicker = replay?.querySelector('.terminal-toolbar select');
 const [replayControl, restartControl] = replay?.querySelectorAll('button') ?? [];
 
 if (replay && transcript && transcriptCode && replayControl && restartControl) {
@@ -76,6 +77,9 @@ if (replay && transcript && transcriptCode && replayControl && restartControl) {
   const code = transcriptCode;
   const button = replayControl;
   const lines = [...code.children];
+  const commands = lines.map(line =>
+    line.querySelector('.prompt')?.nextSibling?.textContent?.trimEnd() ?? '');
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   /** @type {number | undefined} */
   let timer;
@@ -86,13 +90,14 @@ if (replay && transcript && transcriptCode && replayControl && restartControl) {
     while (true) {
       code.replaceChildren(lines[0].cloneNode(true));
       output.scrollTop = 0;
-      for (const source of lines.slice(1)) {
+      for (const [index, source] of lines.entries()) {
+        if (index === 0) continue;
         const line = source.cloneNode(false);
         const prompt = source.querySelector('.prompt')?.cloneNode(true);
         if (prompt) line.appendChild(prompt);
         code.append(line);
         yield 220;
-        const text = source.querySelector('.prompt')?.nextSibling?.textContent?.trimEnd() || '';
+        const text = commands[index];
         const typed = document.createTextNode('');
         line.appendChild(typed);
         for (const character of text) {
@@ -153,6 +158,24 @@ if (replay && transcript && transcriptCode && replayControl && restartControl) {
   output.addEventListener('touchmove', () => {
     if (terminal.classList.contains('is-playing')) setPlaying(false);
   }, { passive: true });
+  if (commandPicker instanceof HTMLSelectElement) {
+    commandPicker.add(new Option('Select a command', ''));
+    commands.forEach((command, index) => {
+      if (command.trim()) commandPicker.add(new Option(command.trim(), String(index)));
+    });
+    commandPicker.closest('label')?.removeAttribute('hidden');
+    commandPicker.addEventListener('change', () => {
+      const line = lines[Number(commandPicker.value)];
+      if (!commandPicker.value || !line) return;
+      setPlaying(false);
+      playback = session();
+      button.textContent = 'Play replay';
+      code.replaceChildren(...lines);
+      output.scrollTop += line.getBoundingClientRect().top - output.getBoundingClientRect().top;
+      commandPicker.value = '';
+    });
+  }
+
   motion.addEventListener('change', configureReplay);
   configureReplay();
 }
