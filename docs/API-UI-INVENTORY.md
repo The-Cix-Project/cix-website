@@ -1,6 +1,6 @@
 # API/UI inventory
 
-Reviewed against Cix source commit `4dbca2e4` on 2026-12-13.
+Reviewed against Cix source commit `54872d4f` on 2026-12-14.
 
 This repository is a static orientation and proof layer. It does not implement a
 Cix API client, proxy API responses, or duplicate OpenAPI schemas. The deployed
@@ -12,7 +12,7 @@ actual Cix dashboard lives in the Cix repository.
 | Surface | Owns | Does not own |
 | --- | --- | --- |
 | `site/app.js` | Mobile menu, sitemap filtering, terminal replay and verification command copying | Cix resources, API requests, authentication, or endpoint schemas |
-| `tools/update-release.sh` | Release manifest and static verification details | Release selection and verification; production `release.json` is refreshed by the deployment updater |
+| `tools/update-release.sh` | Release manifest, key ID and comment checks, optional full ISO verification and static download details | Release selection and signing policy. production `release.json` is refreshed by the deployment updater |
 | `site/release.json` | Checked-in fallback and production-generated version, artefact names, checksums, active and retired release-key filenames | Artefact bytes or signature verification |
 | Cix source repository | OpenAPI, API behaviour, dashboard, CLI, tests, roadmap, and ADRs | Website presentation |
 
@@ -25,11 +25,11 @@ reviewed Cix revision. Keep version-specific behaviour labelled.
 
 | Page | What to verify |
 | --- | --- |
-| [API](../site/api.html) | Configuration comparison and apply, LDAP partial edits, deployment commits and status polling |
+| [API](../site/api.html) | Configuration comparison and apply, LDAP partial edits, deployment commits, storage permissions and scrub progress |
 | [Agents](../site/agents.html) | Each named tool has `x-cix-mcp: tool` and its required permissions match the workflow |
 | [Trust](../site/trust.html) | Credential and owner restrictions in the daemon, in addition to the operation permission |
-| [Operate](../site/operate.html) | Root filesystem comparison, restart behaviour and deployment preconditions |
-| [Resources](../site/resources.html) | Disk discovery, storage roles, device policy and volume options |
+| [Operate](../site/operate.html) | Root filesystem comparison, restart behaviour, source sync failures and deployment preconditions |
+| [Resources](../site/resources.html) | Disk discovery, storage roles, Btrfs counters, scrub modes and volume options |
 | [Services](../site/services.html) | Directory, DNS, DHCP, time, logs and certificate resources |
 | [Build](../site/build.html) | Boot identity and package installation semantics |
 

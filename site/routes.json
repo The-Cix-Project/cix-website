@@ -28,7 +28,7 @@
     {
       "href": "operate.html",
       "label": "Operate",
-      "description": "Inspect rootfs changes before a restart, roll out images and plan host upgrades."
+      "description": "Diagnose deployment sync failures, check restart risks and plan host upgrades."
     },
     {
       "href": "api.html",
@@ -48,7 +48,7 @@
     {
       "href": "resources.html",
       "label": "Resources",
-      "description": "Assign hardware, track disks by UUID and choose persistent volumes."
+      "description": "Assign hardware, manage volumes and check Btrfs disks for errors."
     },
     {
       "href": "why.html",

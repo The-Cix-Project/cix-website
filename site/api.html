@@ -35,6 +35,15 @@ Content-Type: application/json
       </div>
     </section>
 
+    <section class="editorial-lead" id="storage-checks">
+      <div><p class="section-index">Storage API</p><h2>Inspect a disk or start a check?</h2></div>
+      <div>
+        <p>With <code>storage:read</code>, call <code>GET /v1/storage</code> or the MCP tool <code>listStorage</code>. From 0.3.0-2, each device reports <code>btrfs_errors</code>. A null value means the counters are unavailable.</p>
+        <p>On 0.3.0-3 and later, <code>POST /v1/storage/{name}/scrub</code> starts or resumes a check. Send <code>{"readonly":true}</code> to skip repairs. A 202 response means the job started. Read <code>scrub</code> on the same device record for progress and results.</p>
+        <p><code>POST /v1/storage/{name}/scrub/cancel</code> cancels all active scrubs on that filesystem. Both POST operations require <code>storage:write</code>, as do their MCP tools <code>startStorageScrub</code> and <code>cancelStorageScrub</code>. <a href="resources.html#scrub">Review repair and cancellation rules →</a></p>
+      </div>
+    </section>
+
     <section class="boundaries-section"><div><p class="section-index">Integration boundaries</p><h2>What a credential can reach.</h2><p>Check the permission on the operation, the grants on the caller’s groups and any restrictions on the credential itself.</p></div><ul><li><strong>OpenAPI is authoritative</strong><span>Use the versioned OpenAPI contract for exact schemas, status codes, and route names.</span></li><li><strong>cixd owns side effects</strong><span>Clients express intent; the daemon validates, persists, reconciles, and drives Linux primitives.</span></li><li><strong>Roles constrain automation</strong><span>Users receive the combined permissions of their groups. Credential restrictions and owner-only rules can still block an operation. <a href="trust.html#identity">Review the exceptions.</a></span></li><li><strong>Managed LDAP listeners are explicit</strong><span>LDAP server listener selection and ports are API-owned. A client’s TLS choice points to an enabled server listener, while a requested server restart is sequenced one provider at a time.</span></li><li><strong>Containers are not VMs</strong><span>Workloads use namespaces and cgroups. Device grants do not create a hypervisor isolation boundary.</span></li><li><strong>Authentication is not optional once enabled</strong><span>Plan for a session token, admin-group bootstrap, refusal auditing, and physical or hypervisor recovery if credentials are lost.</span></li></ul></section>
 
     <section class="status-source"><p class="section-index">Canonical references</p><h2>Integrate from the source.</h2><p>Use the human guide for orientation and OpenAPI for implementation.</p><a class="button primary" href="https://github.com/The-Cix-Project/cix/blob/master/docs/api/README.md">Read the API guide <img src="assets/icons/arrow-right.svg" alt=""></a><a class="button secondary" href="https://github.com/The-Cix-Project/cix/blob/master/docs/api/openapi.yaml">Open OpenAPI</a></section>

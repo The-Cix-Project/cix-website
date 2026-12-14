@@ -163,7 +163,7 @@ recipe-sync        pkg.sync               every 6h  ok</span></span>
         <h2>Update the OS while your containers run.</h2>
         <p>Cix stages an updated system image in the inactive boot slot. When the kernel stays the same, the new control plane can take over running containers. Reconnect management clients after the switch. A kernel change requires a reboot.</p>
         <a class="text-link" href="operate.html">Plan a host update →</a>
-        <p>In a recorded same-kernel upgrade, the host built release 697 and switched to it while all 14 containers kept running. <a class="text-link" href="proof.html#release-run">See the build and handover →</a></p>
+        <p>During the project’s upgrade to 0.3.0-3, the new daemon took over 45 containers and a console shell. Both VPN containers kept their process IDs. <a class="text-link" href="proof.html#beta-handover">See the handover record →</a></p>
       </div>
     </section>
     <section class="source-path" id="build-system">

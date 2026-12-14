@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Assign physical hardware to a container, place persistent volumes and adopt an existing filesystem by UUID."><meta property="og:type" content="website"><meta property="og:title" content="Resources and hardware — Cix"><meta property="og:description" content="Assign physical hardware to a container, place persistent volumes and adopt an existing filesystem by UUID."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>Resources and hardware — Cix</title><link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=bd5bf66a0fd3"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Assign hardware to containers, keep data on persistent volumes and check mounted Btrfs devices for errors."><meta property="og:type" content="website"><meta property="og:title" content="Resources and hardware — Cix"><meta property="og:description" content="Assign hardware to containers, keep data on persistent volumes and check mounted Btrfs devices for errors."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#0a0d0f"><title>Resources and hardware — Cix</title><link rel="icon" href="assets/brand/cix-app-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=bd5bf66a0fd3"></head>
 <body class="inner-page"><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html"><img src="assets/brand/cix-mark.svg" alt="" width="47" height="28"><span>cix</span></a><button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav id="site-nav" aria-label="Primary navigation"><a href="getting-started.html">Get started</a><a href="get.html">Download Cix</a><a href="why.html">Why Cix</a><a href="architecture.html">Architecture</a><a href="services.html">Services</a><a href="status.html">Project status</a><a href="https://github.com/The-Cix-Project/cix" class="nav-cta">View source ↗</a></nav></header>
 <main id="main"><section class="page-hero"><p class="eyebrow">Resource model</p><h1>Give a workload a disk, a port or a radio.</h1><p>A container can use real hardware. The operator chooses the device and the storage that outlives the container. For existing data, Cix can mount a filesystem by UUID and leave its contents in place.</p></section>
 
@@ -12,6 +12,25 @@
         <p>Register a volume by UUID without moving the data. Cix refuses ownership changes, quotas, snapshots, restore, migration and formatting for adopted data. Deleting the volume forgets its record and leaves the filesystem intact.</p>
         <h3>Choose how a database writes.</h3>
         <p>For a new Btrfs volume, <code>cixctl volume create --name=db-data --nocow</code> lets a database rewrite files in place. This also disables Btrfs data checksums for those files. Consider it only when the application provides its own integrity checks. You cannot enable it later or combine it with adoption. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/adr/0405-a-volume-can-be-created-without-copy-on-write.md">Read the storage trade-offs ↗</a></p>
+      </div>
+    </section>
+
+    <section class="editorial-lead" id="scrub">
+      <div><p class="section-index">Storage integrity</p><h2>Check the data your workloads rarely read.</h2><p><a href="api.html#storage-checks">Check storage permissions and API calls →</a></p></div>
+      <div>
+        <p>After a disk reconnects, check its page in the dashboard or run <code>cixctl storage ls</code>. From 0.3.0-2, Cix shows the device’s Btrfs error counters. They survive a remount. A zero count can still miss damage in a file that nobody has read.</p>
+        <p>From 0.3.0-3, you can run a Btrfs scrub to verify stored blocks against their checksums in the background. To check a mounted device without attempting repairs, run <code>cixctl storage scrub sda --readonly=true</code> with your device name in place of <code>sda</code>. Choose a quiet period because the scan competes with workloads for disk access.</p>
+        <p>Follow progress and error counts with <code>cixctl storage ls</code>. An in-place OS update pauses the scrub and the new daemon continues it. After a reboot, Cix resumes from the last saved position. <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/storage.md">Read the storage guide ↗</a></p>
+        <details class="run-detail">
+          <summary>When can a scrub repair data?</summary>
+          <p>By default, Btrfs can replace a damaged block if it has a good copy. A single disk often has duplicate metadata but only one copy of file data. Files created with <code>nocow</code> lack data checksums, so the scrub checks their metadata only.</p>
+          <p>Cix always scrubs a filesystem containing an adopted volume in read-only mode. An explicit repair request returns HTTP 409.</p>
+        </details>
+        <details class="run-detail">
+          <summary>What if the disk disappears or I cancel the scrub?</summary>
+          <p>If the disk disconnects, the scrub becomes <code>interrupted</code>. Start it again once the disk returns to continue from the saved position.</p>
+          <p>While the scrub runs, Cix blocks unmounting, formatting and removing the storage role. <code>cixctl storage scrub cancel sda</code> stops every active scrub on that filesystem. A cancelled scrub starts from the beginning next time.</p>
+        </details>
       </div>
     </section>
 

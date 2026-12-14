@@ -34,6 +34,9 @@
         <p>When a change requires a restart, Cix validates the revised definition before stopping the workload. Cix saves changes limited to the category, roll group, roll order or root filesystem policy without restarting the workload. The root policy governs the next start.</p>
         <p>Starting with <a href="https://github.com/The-Cix-Project/cix/commit/bc7c263059af622e3923b8a0ceef6b72a866c316">Cix 0.2.57-777 ↗</a>, changing the image in a deployment restarts the container on the new image’s current version. If the replacement has no runnable version, Cix returns 409 and keeps the existing container running. <a href="proof.html#image-change">Inspect the test result →</a></p>
         <p>Cix reuses saved deployment secrets on reapply. Container reads replace matching values with tokens for up to 256 saved secrets of at least six bytes each. Protect backups because they contain the real values. <a href="https://github.com/The-Cix-Project/cix/commit/b78b4d5b9825047569ae69a0cda7ac09d58801d7">Review the redaction change ↗</a> and rotate any secrets previously exposed.</p>
+        <h3>What if a sync skips your deployment?</h3>
+        <p>From 0.3.0-4, look for <code>pkg sync:</code> in the daemon log. When Cix refuses an image recipe or deployment, the entry identifies its name, version, source and reason. If a deployment named <code>cache</code> failed on an earlier release, sync again after upgrading. Cix now checks deployment names against the deployment API’s reserved words. <a href="proof.html#beta-handover">See the result after the fix →</a></p>
+
         <a href="https://github.com/The-Cix-Project/cix/blob/master/docs/guides/containers-and-services.md">Read the deployment guide →</a>
       </div>
     </section>

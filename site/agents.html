@@ -53,12 +53,14 @@
     </section>
 
     <section class="verification-section" id="roles">
-      <div><p class="section-index">Separation of duties</p><h2>Who gets to change DNS?</h2></div>
+      <div><p class="section-index">Separation of duties</p><h2>Which changes can an agent make?</h2></div>
       <div>
         <h3>A read-only agent can inspect the host.</h3>
         <p>The standard <code>cix-agents</code> group grants MCP access and read permissions. In a recorded run, Cix let that credential list containers. When the same credential requested <code>createDnsRecord</code>, the host refused the call and logged the missing <code>services:write</code> permission. <a href="https://github.com/The-Cix-Project/cix/commit/a46b169d589b9120d028f5a1654d90ab4cf183b3">Inspect the read and refusal ↗</a></p>
-        <h3>A service writer can make the change.</h3>
+        <h3>A service writer can change DNS.</h3>
         <p>Use a separate LDAP identity with an additional group granting <code>services:write</code>. That permission covers the services area, including DNS servers as well as records. In a separate run, a write-enabled credential created, updated and deleted a DNS record through MCP. The host audit recorded all three results. <a href="https://github.com/The-Cix-Project/cix/commit/aa99eb1f204049ce252d5daf0f0ead26cad250d3">Inspect the three writes ↗</a></p>
+        <h3>Let an agent monitor disks without starting repairs.</h3>
+        <p>Give the agent <code>storage:read</code> to inspect Btrfs error counters from 0.3.0-2 and follow scrub results from 0.3.0-3. It can flag a checksum error for an operator. Even a scan that skips repairs needs <code>storage:write</code> to start. <a href="api.html#storage-checks">See the MCP tools and permissions →</a></p>
         <h3>Keep sensitive services out of reach.</h3>
         <p>A group can grant <code>packages:write</code> for builds or <code>containers:write</code> for deployments. Cix filters tool discovery and checks each call again. You can reserve a deployment for an owner’s login session even when an agent manages other workloads. <a href="trust.html#owner-only">See how owner-only deployments work →</a></p>
       </div>

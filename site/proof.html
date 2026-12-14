@@ -32,6 +32,14 @@
       </details>
     </section>
 
+    <section class="editorial-lead" id="beta-handover">
+      <div><p class="section-index">Cix 0.3 · 14 December 2026</p><h2>What carried over to the new daemon?</h2></div>
+      <div>
+        <p>During the project’s upgrade to 0.3.0-3, the new daemon took over 45 containers and one console shell. Both VPN containers kept their process IDs. The previous boot slot was free again five seconds later. <a href="https://github.com/The-Cix-Project/cix/commit/027b0a4e1b158290f8f6800fb2515f9b1b2bbd47">Read the handover record ↗</a></p>
+        <p>Before 0.3.0-4, Cix rejected a deployment named <code>cache</code> because the package API reserves that name. The upgrade corrected the name check. After the switch, the host returned version 2.0.1 of the deployment and the source’s sync failure count fell from one to zero. <a href="https://github.com/The-Cix-Project/cix/commit/b8f2ca5ffd46fdb1210184631d74509abae0618e">Inspect the before and after results ↗</a></p>
+      </div>
+    </section>
+
     <section class="editorial-lead" id="image-change">
       <div><p class="section-index">Release 777 · 11 December 2026</p><h2>What if the replacement image is empty?</h2></div>
       <div>

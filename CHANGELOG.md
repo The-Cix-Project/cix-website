@@ -4,6 +4,8 @@ All notable website changes are recorded here in reverse chronological order. Da
 
 ## [Unreleased]
 
+- Reviewed Cix through `54872d4f`. Added versioned guidance on Btrfs counters, scrubs, MCP permissions and Git sync failures. Linked the recorded 45-container handover and refreshed the static download details from the verified 0.3.0-1 installer.
+
 - Corrected the installer verification command and public key after the November signing key rotation. Added signature metadata checks and an optional full ISO verification step.
 
 - Updated project status for the Cix 0.3 beta series. Installer details continue to follow signed media on Cix Cache.

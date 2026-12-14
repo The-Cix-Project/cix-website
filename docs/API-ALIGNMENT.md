@@ -36,3 +36,18 @@ operation’s `x-cix-mcp` value. The two checks answer different questions.
 The container default is defined by `CONTAINERDEF_ROOTFS_DEFAULT` in
 `daemon/include/containerdef.h`. ADR 0421 distinguishes the changes report
 (769), staging history indicator (770) and ephemeral default (771).
+
+## 14 December 2026
+
+Reviewed the 11 commits after `340a616c` through
+[`54872d4f`](https://github.com/The-Cix-Project/cix/commit/54872d4ff31370ca20f96133491e50661eb44826).
+Checked the website’s route and MCP references against the contracts for
+0.3.0-1 through 0.3.0-4. The signed 0.3.0-1 installer predates the Btrfs
+counters in 0.3.0-2, scrub operations in 0.3.0-3 and deployment name and sync
+fixes in 0.3.0-4. Keep these release boundaries visible.
+
+The project recorded a completed scrub on an empty backup disk. It did
+not exercise a handover during that scrub. The pause and resume behaviour
+is documented in [ADR 0424](https://github.com/The-Cix-Project/cix/blob/master/docs/adr/0424-a-btrfs-scrub-pauses-for-a-switch-and-resumes-after-it.md).
+The 45-container handover and deployment sync results come from separate
+project records in roadmap parts 402 and 403.
